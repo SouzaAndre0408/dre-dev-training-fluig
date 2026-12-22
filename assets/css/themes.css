@@ -1,0 +1,20 @@
+/* Paletas. Contraste de texto pensado para WCAG AA. */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070d1c; --surface: #0f182c; --surface-2: #162238; --border: #26344f;
+  --text: #e6edf8; --muted: #9fb0ca; --primary: #3b82f6; --primary-btn: #2563eb; --link: #7ab3ff; --accent: #22d3ee;
+  --ok: #34d399; --warn: #fbbf24; --err: #f87171;
+  --code-bg: #050a16; --code-text: #dbe6f7;
+  --t-com: #7d8da8; --t-str: #86efac; --t-kw: #93c5fd; --t-api: #67e8f9; --t-num: #fcd34d; --t-fn: #d8b4fe;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fb; --surface: #ffffff; --surface-2: #eef2f9; --border: #d8dfeb;
+  --text: #1c2534; --muted: #4d5b72; --primary: #1d4ed8; --primary-btn: #1d4ed8; --link: #1d4ed8; --accent: #0e7490;
+  --ok: #047857; --warn: #92400e; --err: #b91c1c;
+  --code-bg: #f8fafc; --code-text: #1e293b;
+  --t-com: #5b6b83; --t-str: #15703a; --t-kw: #1d4ed8; --t-api: #0e6b85; --t-num: #9a5200; --t-fn: #7e22ce;
+  --shadow: 0 8px 24px rgba(30, 50, 90, .08);
+}
+body, .card, .sidebar, .topbar, .code, input, textarea, select, .btn { transition: background-color .25s, color .25s, border-color .25s; }

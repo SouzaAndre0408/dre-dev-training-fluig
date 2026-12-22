@@ -1,0 +1,11 @@
+# Progresso e dados pessoais: nunca vão para o GitHub
+meu-progresso/*
+!meu-progresso/LEIA-ME.txt
+dredev-training-backup-*.json
+
+# Arquivos gerados
+*.log
+*.tmp
+*.zip
+Thumbs.db
+Desktop.ini

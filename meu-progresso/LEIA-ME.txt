@@ -1,0 +1,2 @@
+Aqui fica o seu progresso, gravado sozinho quando o site é aberto pelo ABRIR-TRAINING.
+Não precisa fazer nada. Não apague o progresso.js.

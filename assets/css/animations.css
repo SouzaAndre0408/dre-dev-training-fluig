@@ -1,0 +1,15 @@
+main > * { animation: rise .35s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.card, .btn, .icon-btn, .row { transition: transform .18s, border-color .18s, background-color .25s; }
+.btn:active, .icon-btn:active { transform: scale(.97); }
+.level:hover, .project-cta:hover { transform: translateY(-3px); border-color: var(--primary); }
+.toast { animation: rise .25s ease both; }
+.modal { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } }
+.check-big { width: 84px; height: 84px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; background: var(--ok); color: var(--bg); animation: pop .5s .1s cubic-bezier(.2, 1.8, .4, 1) both; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+.confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: fall 2s ease-in both; }
+@keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(720deg); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRE.dev · Training Fluig</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232563eb'/%3E%3Cpath d='M11 10h8c7 0 11 4 11 10s-4 10-11 10h-8z' fill='none' stroke='white' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M15 16l4 4-4 4' fill='none' stroke='%2367e8f9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="assets/css/themes.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/animations.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+<link rel="stylesheet" href="assets/css/polish.css">
+<link rel="stylesheet" href="assets/css/identity.css">
+<link rel="stylesheet" href="assets/css/nova.css">
+<link rel="stylesheet" href="assets/css/efeitos.css">
+<!-- aplica o tema antes de pintar a tela -->
+<script src="assets/js/themes.js"></script>
+<script>
+  (function () {
+    var p;
+    try { p = (JSON.parse(localStorage.getItem('fluigAcademy')) || {}).prefs; } catch (e) {}
+    FA.applyTheme(p);
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navegação principal"></aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="content">
+    <header class="topbar">
+      <div class="bar-inner">
+        <div class="tb-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+          <div class="tb-where" id="where"></div>
+        </div>
+        <form class="search" id="searchForm" role="search" autocomplete="off">
+          <label class="sr-only" for="q">Buscar em todo o conteúdo</label>
+          <span class="search-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></span>
+          <input id="q" type="search" placeholder="Buscar aulas, códigos, notas…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+          <kbd aria-hidden="true">/</kbd>
+          <div id="results" class="results" role="listbox" aria-label="Resultados" hidden></div>
+        </form>
+        <a class="tb-progress" id="topProgress" href="#/trilha"></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="aroG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--grad-1)"/><stop offset=".55" style="stop-color:var(--grad-2)"/><stop offset="1" style="stop-color:var(--grad-3)"/></linearGradient></defs></svg>
+<div id="toasts" aria-live="polite"></div>
+<div id="overlay" hidden></div>
+<noscript><p style="padding:2rem">O DRE.dev Training Fluig precisa de JavaScript habilitado.</p></noscript>
+
+<!-- motor -->
+<script src="assets/js/core.js"></script>
+<script src="assets/js/icons.js"></script>
+<!-- seu progresso gravado em arquivo (não existe até você ativar o salvamento) -->
+<script src="assets/js/ponte.js"></script>
+<script src="meu-progresso/progresso.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/notify.js"></script>
+<script src="assets/js/autosave.js"></script>
+<!-- conteúdo (dados puros; nenhum fetch, funciona em file://) -->
+<script src="content/references/links.js"></script>
+<script src="content/junior/1-plataforma.js"></script>
+<script src="content/junior/2-formularios.js"></script>
+<script src="content/junior/3-processos.js"></script>
+<script src="content/pleno/1-datasets-regras.js"></script>
+<script src="content/pleno/2-integracoes.js"></script>
+<script src="content/pleno/3-qualidade.js"></script>
+<script src="content/senior/1-arquitetura.js"></script>
+<script src="content/projects/projetos.js"></script>
+<script src="content/references/biblioteca.js"></script>
+<script src="content/references/funcoes.js"></script>
+<script src="content/references/erros.js"></script>
+<script src="content/references/configurar.js"></script>
+<!-- aplicação -->
+<script src="assets/js/progress.js"></script>
+<script src="assets/js/gamification.js"></script>
+<script src="assets/js/notes.js"></script>
+<script src="assets/js/quizzes.js"></script>
+<script src="assets/js/search.js"></script>
+<script src="assets/js/livesearch.js"></script>
+<script src="assets/js/navigation.js"></script>
+<script src="assets/js/extras.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
