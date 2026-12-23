@@ -74,7 +74,10 @@
   }
 
   /* ---------- roteador ---------- */
-  function route() { return decodeURIComponent(location.hash.replace(/^#\/?/, '')); }
+  function route() {
+    var h = location.hash.replace(/^#\/?/, '');
+    try { return decodeURIComponent(h); } catch (e) { return h; } // endereço digitado pela metade não pode travar o app
+  }
   FA.render = function (keepScroll) {
     var r = route(), parts = r.split('/'), name = parts[0], arg = parts.slice(1).join('/'), html;
     var y = window.scrollY;
@@ -86,7 +89,7 @@
       html = '<header class="page-head"><h1>Busca: “' + E(arg) + '”</h1><p>' + res.length + ' resultado(s)</p></header><ul class="list card">' + res.map(function (x) {
         return '<li><a class="row" href="' + E(x.href) + '"><span class="tag">' + x.type + '</span><span class="grow">' + E(x.title) + '<small>' + E(x.snippet) + '…</small></span></a></li>';
       }).join('') + '</ul>' + (res.length ? '' : '<p class="empty">Tente outra palavra, ou o nome de um método, como setEnabled.</p>');
-    } else if (FA.pages[name]) html = FA.pages[name](arg);
+    } else if (Object.prototype.hasOwnProperty.call(FA.pages, name)) html = FA.pages[name](arg);
     main.innerHTML = html || '<header class="page-head"><h1>Página não encontrada</h1></header><a class="btn" href="#/">Voltar ao Dashboard</a>';
     chrome();
     var doNivel = name === 'aula' ? FA.byId(FA.modules, (FA.byId(FA.lessons, arg) || {}).mod) : null;

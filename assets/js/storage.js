@@ -26,6 +26,21 @@
 
   function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
 
+  var num = function (v) { return isFinite(Number(v)) ? Number(v) : 0; };
+  var txt = function (v) { return typeof v === 'string' ? v : ''; };
+  /* mantém só as entradas que são objetos e força número onde a tela espera número
+     (um backup adulterado não pode injetar HTML nem quebrar uma página) */
+  function entradas(mapa, numeros) {
+    var out = {};
+    Object.keys(mapa).forEach(function (k) {
+      var x = mapa[k];
+      if (!isObj(x)) return;
+      (numeros || []).forEach(function (c) { if (c in x) x[c] = num(x[c]); });
+      out[k] = x;
+    });
+    return out;
+  }
+
   /* aceita só o que tem o tipo certo; o resto volta ao padrão */
   function normalize(raw) {
     var base = empty();
@@ -38,6 +53,14 @@
       else if (k === 'last' || k === 'updatedAt') base[k] = typeof v === 'string' ? v : null;
     });
     base.notes = base.notes.filter(function (n) { return typeof n.id === 'string' && typeof n.text === 'string'; });
+    base.notes.forEach(function (n) { n.lesson = txt(n.lesson) || 'geral'; n.fav = !!n.fav; n.created = txt(n.created); n.updated = txt(n.updated) || n.created; });
+    base.quiz = entradas(base.quiz, ['score', 'right', 'total', 'tries', 'best']);
+    base.exams = entradas(base.exams, ['final', 'teoria', 'pratica', 'score']);
+    base.exams && Object.keys(base.exams).forEach(function (k) { var e = base.exams[k]; ['answers', 'rubric', 'evidence'].forEach(function (c) { if (!isObj(e[c])) e[c] = {}; }); });
+    base.projects = entradas(base.projects);
+    base.challenge = entradas(base.challenge);
+    Object.keys(base.seconds).forEach(function (k) { base.seconds[k] = num(base.seconds[k]); });
+    if (base.pos.hash && !/^#\//.test(txt(base.pos.hash))) base.pos = {};
     return base;
   }
 
@@ -101,7 +124,7 @@
     },
     replace: function (data) {
       try { localStorage.setItem(PREV, JSON.stringify(state)); } catch (e) {}
-      state = data; return S.save();
+      state = data; state.prefs.design = 2; return S.save();
     },
     hasPrevious: function () { try { return !!localStorage.getItem(PREV); } catch (e) { return false; } },
     restorePrevious: function () {
@@ -110,7 +133,10 @@
     },
     reset: function () {
       try { localStorage.setItem(PREV, JSON.stringify(state)); } catch (e) {}
-      var theme = state.prefs.theme, skin = state.prefs.skin; state = empty(); state.prefs.theme = theme; state.prefs.skin = skin; return S.save();
+      /* a aparência escolhida continua; sem "design" o app voltaria ao tema padrão na próxima abertura */
+      var p = state.prefs; state = empty();
+      ['theme', 'skin', 'design', 'motion', 'fontScale', 'sound'].forEach(function (k) { state.prefs[k] = p[k]; });
+      return S.save();
     }
   };
 

@@ -99,7 +99,7 @@ function validateForm(form) {
     { q: 'O que faz a primeira linha do validateForm do exemplo?', opts: ['Valida só em VIEW', 'Ignora a validação quando apenas salva', 'Bloqueia o salvar', 'Muda a atividade'], a: 1, why: 'Rascunho não precisa estar completo.' },
     { q: 'Usuário: “corrijo um erro e aparece outro, e outro”. Melhoria?', opts: ['Remover validações', 'Acumular os erros e lançar uma vez', 'Validar só no cliente', 'Usar alert'], a: 1, why: 'Mostrar tudo de uma vez reduz retrabalho.' }],
   checklist: ['Valido no servidor', 'Mensagens dizem como corrigir', 'Testo casos de erro e de borda'],
-  src: ['tdn-form', 's-projetos', 'tdn-seg']
+  src: ['tdn-form', 's-projetos', 'tdn-seg', 'v-anexo']
 });
 
 FA.lesson({

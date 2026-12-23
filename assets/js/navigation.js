@@ -224,7 +224,7 @@
       '<h2 class="sep">Consultas guiadas</h2>' + FA.research.map(function (r) {
         return '<details class="card"><summary><strong>' + E(r.q) + '</strong></summary><ol>' + r.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><p><strong>Termos de busca:</strong> <code>' + E(r.terms) + '</code></p></details>';
       }).join('') +
-      '<h2 class="sep">Links</h2><p class="hint">Links externos precisam de internet e abrem em nova aba. O TDN bloqueia verificação automática: os endereços dele vêm da base conferida em 03/12/2026. As demais páginas responderam em 21/12/2026. Não foi verificada a duração dos vídeos.</p><ul class="refs">' + Object.keys(FA.links).map(FA.linkCard).join('') + '</ul>';
+      '<h2 class="sep">Links</h2><p class="hint">Links externos precisam de internet e abrem em nova aba. Os endereços responderam em 22/12/2026. O ano no título de um vídeo é o da publicação.</p><ul class="refs">' + Object.keys(FA.links).map(FA.linkCard).join('') + '</ul>';
   };
 
   pages.caderno = function () {
@@ -288,14 +288,21 @@
   pages.config = function () {
     var p = st().prefs;
     var atualTema = FA.themeOf(p).id;
-    var temas = '<section class="card theme-picker"><h2>Tema</h2><p class="hint">Clique para aplicar na hora. A escolha é salva sozinha.</p><div class="theme-grid">' + FA.themes.map(function (t) {
+    var cartaoTema = function (t) {
       var sel = t.id === atualTema;
       return '<button type="button" class="theme-card" data-action="skin" data-skin-id="' + t.id + '" aria-pressed="' + sel + '">' +
         '<span class="preview" data-skin="' + t.id + '" aria-hidden="true"><span class="pv-side"><i class="on"></i><i></i><i></i><i></i></span><span class="pv-main"><span class="pv-top"><i></i><b></b></span><span class="pv-card"><i></i><i></i><span class="pv-bar"><i></i></span><em></em></span></span></span>' +
-        '<span class="theme-name"><strong>' + t.nome + '</strong><span class="theme-mode">' + (t.base === 'dark' ? 'Dark' : 'Light') + '</span></span><small>' + t.desc + '</small>' +
+        '<span class="theme-name"><strong>' + t.nome + '</strong></span><small>' + t.desc + '</small>' +
         '<span class="swatches" aria-hidden="true">' + [t.fundo, t.primaria, t.secundaria, t.destaque, t.destaque2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
         (sel ? '<span class="chosen">' + FA.icon('check') + 'Selecionado</span>' : '') + '</button>';
-    }).join('') + '</div></section>';
+    };
+    var grupoTema = function (base, titulo, frase) {
+      var lista = FA.themes.filter(function (t) { return t.base === base; });
+      return '<div class="theme-group" role="group" aria-label="' + titulo + '"><h3>' + titulo + ' <span class="tag">' + lista.length + '</span></h3><p class="hint">' + frase + '</p><div class="theme-grid">' + lista.map(cartaoTema).join('') + '</div></div>';
+    };
+    var temas = '<section class="card theme-picker"><h2>Tema</h2><p class="hint">Clique para aplicar na hora. A escolha é salva sozinha.</p>' +
+      grupoTema('dark', '🌙 Dark', 'Fundo escuro, para estudar à noite ou em ambiente com pouca luz.') +
+      grupoTema('light', '☀️ Light', 'Fundo claro, para estudar durante o dia.') + '</section>';
     var semAnim = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, ligada = p.motion === 'on';
     var botao = function (v, txt, sel) { return '<button type="button" data-action="motion" data-value="' + v + '" aria-pressed="' + sel + '">' + txt + '</button>'; };
     var animacoes = '<section class="card"><h2>Animações</h2><p class="hint">' + (semAnim

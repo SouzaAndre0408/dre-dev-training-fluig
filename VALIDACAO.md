@@ -23,3 +23,18 @@
 ## Não testado
 
 Firefox, Safari, celular real, leitor de tela, contraste das telas novas e auditoria completa de acessibilidade.
+
+## Revisão de 22/12/2026
+
+| Verificado | Como | Resultado |
+|---|---|---|
+| Conteúdo: 31 aulas, quizzes, links internos, sintaxe dos códigos, imagens | Script em Node | Sem problema |
+| 40 links externos | Requisição HTTP | Todos responderam 200 |
+| Contraste das cores de texto dos 9 temas | Cálculo WCAG (4,5:1) sobre a tabela de temas | Sem problema |
+| Todas as telas, a 375 px | Navegador: erros de JavaScript e rolagem lateral | Sem problema |
+| Favorito, concluir, quiz, checklist, desafio, nota, busca, backup | Navegador | Funcionando |
+| Servidor local | Gravação em arquivo; gravação sem cabeçalho e fuga de pasta recusadas | Funcionando |
+
+Corrigido: backup adulterado podia executar código na página; endereço incompleto travava o app; “Apagar meu progresso” fazia o tema voltar ao padrão.
+
+Continua sem teste: Firefox, Safari, celular real, leitor de tela e execução dos códigos em um servidor Fluig.

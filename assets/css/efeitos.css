@@ -233,3 +233,7 @@ main .toolbar > .filter + .btn { align-self: stretch; margin: 0; }
 /* progresso do nível dentro do cabeçalho */
 main .page-head .lv-bar { position: relative; z-index: 1; margin-top: 1rem; }
 main .page-head .lv-bar .bar { margin: 0; }
+/* temas separados em Dark e Light */
+main .theme-group + .theme-group { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+main .theme-group h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .15rem; }
+main .theme-group > .hint { margin: 0 0 .9rem; }
