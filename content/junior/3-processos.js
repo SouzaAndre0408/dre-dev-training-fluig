@@ -20,7 +20,7 @@ hAPI.getCardValue("decisao") == "aprovado"`, e: ['A condição é uma expressão
     { q: 'O que o gateway exclusivo faz?', opts: ['Executa todos os caminhos', 'Segue um caminho conforme a condição', 'Envia e-mail', 'Cria o formulário'], a: 1, why: 'Exclusivo = um caminho.' },
     { q: 'O gerente “Carlos” está fixo na aprovação e saiu da empresa. Qual desenho evitaria o problema?', opts: ['Atribuir por papel ou por dado do formulário', 'Duplicar o processo', 'Deixar sem mecanismo', 'Atribuir a “todos”'], a: 0, why: 'Atribuição por função sobrevive a trocas de pessoas.' }],
   checklist: ['Desenhei um processo com gateway', 'Sei escolher o mecanismo', 'Vinculei o formulário'],
-  src: ['tdn-studio', 'tdn-proc', 's-proc']
+  src: ['tdn-studio', 'tdn-proc', 's-proc', 'v-bpm-2026']
 });
 
 FA.lesson({
@@ -56,7 +56,7 @@ function beforeStateEntry(sequenceId) {
     { q: 'Como gravar um campo dentro de um evento de processo?', opts: ['$("#x").val()', 'hAPI.setCardValue("x", v)', 'form.setValue("x", v)', 'document.x = v'], a: 1, why: 'hAPI é a API do processo.' },
     { q: 'O gestor recebe a tarefa de novo já com “devolvido” selecionado. Onde corrigir?', opts: ['No CSS', 'Limpando a decisão no beforeStateEntry da aprovação', 'No zoom', 'Apagando o processo'], a: 1, why: 'Ao entrar na atividade, o estado anterior deve ser zerado.' }],
   checklist: ['Sei a diferença de before e after', 'Gravo campos com hAPI', 'Meus eventos seguem o padrão de nome'],
-  src: ['tdn-eventos', 's-proc', 'sdk']
+  src: ['tdn-eventos', 's-proc', 'sdk', 'v-bpm-ev-2026']
 });
 
 FA.lesson({

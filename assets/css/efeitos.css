@@ -194,3 +194,37 @@ main.enter > div > :nth-child(2) { animation-delay: 80ms; } main.enter > div > :
 @media print { body::before { display: none; } }
 /* o gráfico ocupa a altura do cartão ao lado */
 .ritmo { display: flex; flex-direction: column; } .ritmo .colunas { flex: 1; height: auto; min-height: 190px; }
+
+/* cabeçalho da aula */
+main .lesson > .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .9rem; }
+main .page-head.lesson-head { padding: 1.6rem 1.75rem 1.5rem; }
+main .page-head.lesson-head::after { top: auto; bottom: -125px; right: -70px; }
+.lesson-head .title-row { position: relative; z-index: 1; gap: 1.1rem; align-items: center; }
+.lesson-head .chips { position: relative; z-index: 1; margin-top: 1.25rem; gap: .65rem; }
+.lesson-head .chips > span { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: .3rem .95rem; }
+.lesson-head .head-actions { gap: .75rem; }
+.lesson-head .head-actions .btn { min-height: 46px; border-radius: 13px; transition: transform .18s, box-shadow .18s, filter .18s; }
+.lesson-head .head-actions .done-btn { padding-inline: 1.4rem; }
+.lesson-head .head-actions .icon-fav { width: 46px; }
+.lesson-head .head-actions .icon-fav:hover { color: var(--ouro); border-color: var(--ouro); box-shadow: 0 10px 22px -10px var(--ouro); transform: translateY(-2px) rotate(-6deg); }
+.lesson-head .head-actions .done-btn:hover { transform: translateY(-2px); }
+.lesson-head .head-actions .done-btn.is-done { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+
+/* links com cara de botão, na cor do nível ou da página */
+main a:not([class]):not(:has(img)) { --lk: var(--lv, var(--sec, var(--primary))); display: inline-block; padding: .08em .65em; margin: .1em 0; border-radius: 9px; border: 1px solid color-mix(in srgb, var(--lk) 42%, transparent); background: color-mix(in srgb, var(--lk) 11%, transparent); color: var(--link); font-weight: 650; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; transition: transform .18s, box-shadow .18s, background-color .18s, color .18s, border-color .18s; }
+main a:not([class]):not(:has(img)):hover { background: var(--gradient-button); border-color: transparent; color: var(--on-primary); box-shadow: 0 10px 20px -10px var(--lk); transform: translateY(-2px); }
+main .crumbs a:not([class]) { padding: .3em .95em; border-radius: 99px; }
+main .chips a:not([class]) { border-radius: 99px; }
+
+/* cartões de referência: o cartão inteiro é clicável */
+main .ref { position: relative; transition: transform .18s, border-color .18s, box-shadow .18s; }
+main .ref:hover, main .ref:focus-within { transform: translateY(-2px); border-color: var(--lv, var(--sec, var(--primary))); box-shadow: 0 14px 28px -18px var(--lv, var(--sec, var(--primary))); }
+main .ref a:not([class]) { display: block; width: fit-content; padding: .35em .9em; margin: .6rem 0 .35rem; }
+main .ref a:not([class])::after { content: ""; position: absolute; inset: 0; }
+main .ref:hover a:not([class]) { background: var(--gradient-button); border-color: transparent; color: var(--on-primary); transform: none; }
+
+@media (max-width: 700px) { main .page-head.lesson-head { padding: 1.15rem 1.1rem; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) main a:not([class]):hover, html:not([data-motion="on"]) main .ref:hover, html:not([data-motion="on"]) .lesson-head .head-actions .btn:hover { transform: none; } }
+/* o rótulo invisível do filtro não pode somar espaço abaixo do título */
+main .page-head + .sr-only + .filter { margin-top: 0; } main .filter + .code-group > .sep { margin-top: 0; }
+@media (max-width: 480px) { main .mode button { padding-inline: .6rem; font-size: .84rem; white-space: nowrap; } }

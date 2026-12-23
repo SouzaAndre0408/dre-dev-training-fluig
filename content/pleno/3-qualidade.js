@@ -33,7 +33,7 @@ var MinhasSol = SuperWidget.extend({
     { q: 'Por que .text() e não .html() com dados do dataset?', opts: ['Mais colorido', 'Evita que conteúdo vire código na página', 'É mais antigo', 'html não existe'], a: 1, why: 'Proteção contra XSS.' },
     { q: 'Funciona em DEV e quebra em HOM porque busca em outro servidor. Causa?', opts: ['URL fixa no código', 'Falta de CSS', 'Zoom', 'Gateway'], a: 0, why: 'Use WCMAPI.getServerURL().' }],
   checklist: ['Criei uma widget', 'Uso instanceId', 'Não concateno HTML com dados'],
-  src: ['tdn-widget', 's-widgets', 'poui']
+  src: ['tdn-widget', 's-widgets', 'poui', 'v-widget-2026', 'v-widget-pastas-2026']
 });
 
 FA.lesson({

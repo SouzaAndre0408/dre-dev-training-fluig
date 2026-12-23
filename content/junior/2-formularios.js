@@ -24,7 +24,7 @@ function displayFields(form, customHTML) {
     { q: 'Criei um input via jQuery que não está no HTML. O valor será gravado?', opts: ['Sim', 'Não', 'Só no modo VIEW', 'Só com id'], a: 1, why: 'O campo precisa existir no formulário publicado (pai-filho usa wdkAddChild).' },
     { q: 'O que este código causa?', code: 'function displayFields(form, customHTML) {\n    form.setValue("dataAbertura", hojeFormatado());\n}', opts: ['Nada de errado', 'A data de abertura é reescrita a cada edição', 'Erro de sintaxe', 'O campo fica oculto'], a: 1, why: 'Falta testar o modo ADD.' }],
   checklist: ['Publiquei um formulário', 'Sei os quatro modos', 'Sei que o name vira coluna'],
-  src: ['tdn-form', 'v-meta', 's-projetos']
+  src: ['tdn-form', 'v-meta', 's-projetos', 'v-form-2026']
 });
 
 FA.lesson({
@@ -197,6 +197,6 @@ function displayFields(form, customHTML) {
     { q: 'Para que serve o displayKey?', opts: ['Ordenar', 'Definir qual coluna aparece no campo', 'Senha', 'Nome do formulário'], a: 1, why: 'É o texto exibido após a escolha.' },
     { q: 'Zoom abre sem nenhum resultado, sem erro. O que conferir primeiro?', opts: ['Permissão no dataset, nome do dataset e das colunas', 'A fonte do portal', 'O número da atividade', 'O favicon'], a: 0, why: 'São as causas usuais de lista vazia.' }],
   checklist: ['Consultei um dataset interno', 'Sei a diferença do retorno cliente × servidor', 'Criei um zoom que funciona'],
-  src: ['tdn-data', 'v-zoom', 's-projetos']
+  src: ['tdn-data', 'v-zoom', 's-projetos', 'v-ds-tipos-2026']
 });
 })();

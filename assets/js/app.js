@@ -50,7 +50,7 @@
       '<nav class="crumbs" aria-label="Você está em"><a href="#/nivel/' + l.level + '">Nível ' + FA.byId(FA.levels, l.level).nome + '</a> › ' + E(m.title) + '</nav>' +
       '<header class="page-head lesson-head"><div class="title-row"><h1>' + E(l.title) + '</h1><div class="head-actions">' +
       '<button type="button" class="btn icon-fav" data-action="fav" aria-pressed="' + !!s.favs[id] + '" title="' + (s.favs[id] ? 'Tirar dos favoritos' : 'Favoritar') + '" aria-label="Favoritar aula">' + (s.favs[id] ? '★' : '☆') + '</button>' +
-      '<button type="button" class="btn done-btn' + (isDone ? ' is-done' : '') + '" data-action="done" aria-pressed="' + isDone + '">' + (isDone ? '✓ Concluída' : 'Concluir aula') + '</button></div></div>' +
+      '<button type="button" class="btn done-btn' + (isDone ? ' is-done' : ' primary') + '" data-action="done" aria-pressed="' + isDone + '">' + (isDone ? '✓ Concluída' : 'Concluir aula') + '</button></div></div>' +
       '<div class="chips"><span>Aula ' + (i + 1) + ' de ' + FA.lessons.length + '</span><span>Dificuldade: ' + ['básica', 'intermediária', 'avançada'][l.diff - 1] + '</span><span>Pré-requisitos: ' + pre + '</span></div></header>' +
       lessonBody(l, s, [
         ['Objetivo', '<p class="goal">' + l.goal + '</p>', 1],

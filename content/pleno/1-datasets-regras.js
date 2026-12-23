@@ -35,7 +35,7 @@ function createDataset(fields, constraints, sortFields) {
     { q: 'O que há de errado?', code: 'ds.addColumn("CODIGO");\nds.addColumn("NOME");\nds.addRow(["100"]);', opts: ['Nada', 'A linha tem menos valores que as colunas', 'addColumn não existe', 'Falta ponto e vírgula'], a: 1, why: 'Linha e colunas precisam casar.' },
     { q: 'O ERP caiu. Qual comportamento do dataset é melhor?', opts: ['Retornar vazio em silêncio', 'Registrar no log e devolver uma indicação de erro', 'Inventar dados', 'Travar em loop'], a: 1, why: 'Vazio silencioso leva a decisões erradas.' }],
   checklist: ['Criei e consultei um dataset', 'Diferencio vazio de erro', 'Sei quando um formulário-cadastro basta'],
-  src: ['tdn-data', 'v-ds-criar', 'v-ds-adv']
+  src: ['tdn-data', 'v-ds-tipos-2026', 'v-ds-adv', 'v-ds-estrutura-2026']
 });
 
 FA.lesson({
@@ -132,7 +132,7 @@ function lerParametro(chave, padrao) {
     { q: 'Para saldo disponível no momento da aprovação, use:', opts: ['Dataset sincronizado diário', 'Consulta sob demanda', 'Valor fixo', 'CSS'], a: 1, why: 'Precisa ser atual.' },
     { q: 'A leitura do limite falhou. Qual padrão é mais seguro?', opts: ['Sem limite', 'O limite mais restritivo, com aviso no log', 'Ignorar a regra', 'Aprovar tudo'], a: 1, why: 'Falha não pode afrouxar controle.' }],
   checklist: ['Uso metadata#active', 'Tenho padrão seguro', 'Sei quando sincronizar'],
-  src: ['tdn-data', 's-datasets']
+  src: ['tdn-data', 's-datasets', 'v-ds-sync-2026']
 });
 
 FA.lesson({
