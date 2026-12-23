@@ -67,10 +67,15 @@
       }).join('') + '</ol>' + (total ? '' : empty('Conclua uma aula e a primeira barra aparece aqui.')) + '</section>';
   }
   function raioX() {
-    return '<section class="card painel raiox"><div class="card-head"><h2>' + FA.icon('map') + 'Raio-X dos módulos</h2><a href="#/trilha">ver trilha</a></div><ul>' + FA.modules.map(function (m, i) {
-      var q = P.module(m.id), pc = P.pct(q.done, q.total);
-      return '<li class="lv-' + m.level + '" style="--i:' + i + '"><a href="#/nivel/' + m.level + '"><span class="nome">' + E(m.title) + '</span><span class="num-m">' + q.done + '/' + q.total + '</span><span class="trilho" aria-hidden="true"><i style="width:' + pc + '%"></i></span></a></li>';
-    }).join('') + '</ul></section>';
+    var grupos = FA.levels.map(function (v) {
+      var total = P.level(v.id);
+      return '<div class="rx-grupo lv-' + v.id + '"><h3><span>Nível ' + v.nome + '</span><small>' + total.done + ' de ' + total.total + ' aulas</small></h3><ul class="rx-lista">' +
+        FA.modules.filter(function (m) { return m.level === v.id; }).map(function (m) {
+          var q = P.module(m.id), pc = P.pct(q.done, q.total);
+          return '<li style="--i:' + FA.modules.indexOf(m) + '"><a class="rx' + (pc === 100 ? ' cheio' : '') + '" href="#/nivel/' + v.id + '" title="' + q.done + ' de ' + q.total + ' aulas concluídas"><span class="nome">' + E(m.title) + '</span><span class="trilho" aria-hidden="true"><i style="width:' + pc + '%"></i></span><b class="pc">' + pc + '%</b><span class="sr-only">, ' + q.done + ' de ' + q.total + ' aulas</span></a></li>';
+        }).join('') + '</ul></div>';
+    }).join('');
+    return '<section class="card painel raiox"><div class="card-head"><h2>' + FA.icon('map') + 'Raio-X dos módulos</h2><a href="#/trilha">ver trilha</a></div>' + grupos + '</section>';
   }
 
   pages[''] = function () {

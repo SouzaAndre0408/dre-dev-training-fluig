@@ -127,9 +127,18 @@ main[data-lv] .lesson > .finish { box-shadow: var(--sombra), 0 16px 34px -22px v
 .colunas li:hover i { filter: brightness(1.35); }
 main.enter .colunas i { animation: cresce .7s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--i) * 45ms); }
 @keyframes cresce { from { scale: 1 0; } }
-.raiox ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .15rem; }
-.raiox a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .6rem; padding: .3rem .5rem; border-radius: 9px; text-decoration: none; color: var(--text); font-size: .83rem; transition: background-color .2s, transform .2s; }
-.raiox a:hover { background: color-mix(in srgb, var(--lv) 14%, transparent); transform: translateX(3px); }
+.raiox .rx-grupo { margin-top: 1rem; }
+.raiox .rx-grupo h3 { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0 0 .45rem; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lv); }
+.raiox .rx-grupo h3 small { letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); }
+.raiox .rx-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.raiox .rx-lista li { margin: 0; padding: 0; }
+.raiox a.rx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 28%) 3em; align-items: center; gap: .7rem; padding: .4rem .75rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .86rem; font-weight: 600; text-decoration: none; transition: transform .18s, border-color .18s, box-shadow .18s; }
+.raiox a.rx:hover, .raiox a.rx:focus-visible { border-color: var(--lv); box-shadow: inset 4px 0 0 var(--lv), 0 10px 20px -14px var(--lv); transform: translateX(3px); }
+.raiox a.rx .pc { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.raiox a.rx .trilho { grid-column: auto; height: 7px; background: color-mix(in srgb, var(--muted) 24%, transparent); }
+.raiox a.rx .trilho i { box-shadow: none; }
+.raiox a.rx.cheio .trilho i { background: var(--ok); }
+.raiox a.rx.cheio .pc { color: var(--ok); }
 .num-m { color: var(--lv); font-weight: 800; font-variant-numeric: tabular-nums; }
 .trilho { grid-column: 1 / -1; display: block; height: 5px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--lv) 17%, transparent); } .trilho i { display: block; height: 100%; border-radius: 9px; background: var(--lv); box-shadow: 0 0 8px var(--lv); }
 main.enter .trilho i, main.enter .s-barra i { animation: enche .9s ease both; animation-delay: calc(var(--i, 3) * 50ms); }
@@ -189,7 +198,7 @@ main.enter > div > :nth-child(2) { animation-delay: 80ms; } main.enter > div > :
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="on"]) .painel-hero::after, html:not([data-motion="on"]) .orbita > i, html:not([data-motion="on"]) .vazio > span, html:not([data-motion="on"]) main .page-head::after, html:not([data-motion="on"]) .ach .got::after, html:not([data-motion="on"]) main.enter .colunas i, html:not([data-motion="on"]) main.enter .trilho i, html:not([data-motion="on"]) main.enter .s-barra i, html:not([data-motion="on"]) main.enter .stats > *, html:not([data-motion="on"]) main.enter .grid > *, html:not([data-motion="on"]) main.enter .track > *, html:not([data-motion="on"]) main.enter .ach > * { animation: none; }
   html:not([data-motion="on"]) .ach .got::after, html:not([data-motion="on"]) .btn.primary::after { display: none; }
-  html:not([data-motion="on"]) .stat:hover .s-ico, html:not([data-motion="on"]) .badge:hover, html:not([data-motion="on"]) .raiox a:hover, html:not([data-motion="on"]) main[data-page] a.card:hover { transform: none; }
+  html:not([data-motion="on"]) .stat:hover .s-ico, html:not([data-motion="on"]) .badge:hover, html:not([data-motion="on"]) .raiox a.rx:hover, html:not([data-motion="on"]) main[data-page] a.card:hover { transform: none; }
 }
 @media print { body::before { display: none; } }
 /* o gráfico ocupa a altura do cartão ao lado */
