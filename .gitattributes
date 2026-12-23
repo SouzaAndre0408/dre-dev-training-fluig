@@ -1,3 +1,5 @@
 # os arquivos do Windows precisam de CRLF, inclusive no ZIP baixado do GitHub
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+# o gancho do git precisa de LF
+.githooks/* text eol=lf

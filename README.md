@@ -100,6 +100,7 @@ Há dois ritmos, escolhidos no alto da aula: **Rápido** (o essencial; o resto f
 - **Anote com as suas palavras** no caderno da aula.
 - **Favorite** o que vai consultar de novo.
 - **Revise o que ficou para trás** na tela **O que falta**.
+- **Refaça o que errou:** a tela **Revisão dos erros** traz de volta as perguntas erradas dos quizzes no dia seguinte, depois 3 e 7 dias após cada acerto.
 - **Travou?** Veja **Erros comuns** e as aulas de depuração.
 
 ### A trilha
@@ -138,6 +139,9 @@ Concluir aula: 10 · passar no questionário: 40 · desafio: 60 (+20 sem ajuda) 
 - Não houve auditoria completa de acessibilidade nem teste com leitor de tela, Firefox ou Safari.
 
 ## Para quem quer contribuir
+
+- **Achou um erro?** No fim de cada aula há o botão **Encontrou um erro?**, que abre um aviso no GitHub.
+- **Antes de enviar mudanças**, rode `node tools/validar.js`. Para o git conferir sozinho antes de cada envio: `git config core.hooksPath .githooks`. O GitHub também roda a validação a cada envio.
 
 Site estático: HTML, CSS e JavaScript, sem build e sem dependências.
 

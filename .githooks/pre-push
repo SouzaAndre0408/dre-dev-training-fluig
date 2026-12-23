@@ -1,0 +1,3 @@
+#!/bin/sh
+# impede enviar ao GitHub (e publicar) com o conteúdo quebrado
+node tools/validar.js || { echo "Envio cancelado: corrija os problemas acima."; exit 1; }

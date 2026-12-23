@@ -26,6 +26,12 @@
     return bar + main + '<details class="deeper"' + (deeperOpen ? ' open' : '') + '><summary>Aprofundar: situação real, desafio, erros comuns, anotações e links</summary>' + extra + '</details>';
   }
   var deeperOpen = false;
+  var REPO = 'https://github.com/SouzaAndre0408/dre-dev-training-fluig';
+  /* abre um aviso no GitHub já com o nome da aula; nada do progresso de quem estuda vai no endereço */
+  function reportar(l) {
+    var corpo = 'Aula: ' + l.title + ' (' + l.id + ')\n\nO que está errado:\n\n\nO que você esperava:\n\n\nNavegador ou celular:\n\n(Não inclua senhas, tokens, endereços internos nem dados de clientes.)';
+    return '<p class="reportar">Achou algo errado nesta aula? <a href="' + REPO + '/issues/new?title=' + encodeURIComponent('Erro na aula ' + l.id + ': ' + l.title) + '&amp;body=' + encodeURIComponent(corpo) + '" target="_blank" rel="noopener noreferrer">Encontrou um erro? ↗</a><small>Abre o GitHub e precisa de uma conta.</small></p>';
+  }
   function codeDoc(c, lesson, k) {
     return '<div class="code-doc"><dl class="meta"><div><dt>Arquivo</dt><dd>' + E(c.f) + '</dd></div><div><dt>Onde fica</dt><dd>' + E(c.p) + '</dd></div><div><dt>Linguagem</dt><dd>' + E(c.ln || { js: 'JavaScript', html: 'HTML', css: 'CSS', sql: 'SQL', txt: 'Texto' }[c.l]) + '</dd></div></dl>' +
       FA.explicaCodigo(c, lesson, k) + FA.codeBlock(c.c, c.l, c.f) + FA.funcoesDe(c) + '<h4>Parte por parte</h4><ul>' + c.e.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
@@ -69,7 +75,7 @@
         ['Próxima etapa', next ? '<p>Em <strong>' + E(next.title) + '</strong> você vai ' + next.goal.charAt(0).toLowerCase() + next.goal.slice(1) + '</p>' : '<p>Você chegou ao fim das aulas. Finalize o <a href="#/projeto/pr3">Projeto 03</a> e a <a href="#/avaliacao/senior">avaliação Sênior</a>.</p>', 1]
       ]) +
       '<section class="finish' + (isDone ? ' is-done' : '') + '"><div><h2>' + (isDone ? '✓ Aula concluída' : 'Terminou esta aula?') + '</h2><p>' + (isDone ? 'Siga para a próxima quando quiser.' : 'Marque para somar XP e atualizar o seu progresso.') + '</p></div>' +
-      '<button type="button" class="btn ' + (isDone ? '' : 'primary big') + '" data-action="done">' + (isDone ? 'Desmarcar' : 'Marcar como concluída') + '</button></section>' +
+      '<button type="button" class="btn ' + (isDone ? '' : 'primary big') + '" data-action="done">' + (isDone ? 'Desmarcar' : 'Marcar como concluída') + '</button></section>' + reportar(l) +
       '<nav class="pager">' + (prev ? '<a class="btn" href="#/aula/' + prev.id + '">← ' + E(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="btn primary" href="#/aula/' + next.id + '">' + E(next.title) + ' →</a>' : '<span></span>') + '</nav></article>';
   }
 
@@ -141,11 +147,13 @@
     document.body.classList.toggle('menu-open', open);
     $('#menuBtn').setAttribute('aria-expanded', String(open));
   }
+  FA.atualizarMenu = function () { chrome(); };
   var lessonId = function (el) { var a = el.closest('[data-lesson]'); return a && a.getAttribute('data-lesson'); };
 
   /* ---------- ações (delegação de eventos) ---------- */
   var actions = {
     mode: function (btn) { st().prefs.mode = btn.getAttribute('data-mode'); S.save(); FA.render(true); },
+    'review-next': function () { FA.render(); },
     'resume-hide': function () { var r = $('#resume'); if (r) r.remove(); },
     'resume-top': function () { window.scrollTo(0, 0); var r = $('#resume'); if (r) r.remove(); },
     copy: function (btn) {
@@ -308,6 +316,7 @@
     if (f.id === 'searchForm') { var q = $('#q').value.trim(); if (q) { FA.live.close(); location.hash = '#/busca/' + encodeURIComponent(q); } return; }
     if (!f.matches('form.quiz')) return;
     var id = f.getAttribute('data-quiz'), isExam = id === 'exam';
+    if (id === 'revisao') { FA.review.corrigir(f); return; }
     var level = isExam && f.closest('[data-exam]').getAttribute('data-exam');
     var qs = isExam ? FA.quizzes.examQuestions(level) : FA.byId(FA.lessons, id).quiz;
     var key = level || id;
@@ -318,7 +327,7 @@
     var pct = Math.round(r.right / r.total * 100);
     $('.quiz-result', f).textContent = r.right + ' de ' + r.total + ' (' + pct + '%)' + (pct >= 70 ? ' — muito bem!' : ' — tente de novo; na 2ª tentativa mostro a resposta.');
     if (isExam) { exam(level).answers = r.answers; S.save(); }
-    else { FA.quizzes.saveLesson(id, r); if (P.quizPassed(id)) G.sound('small'); announceAchievements(); chrome(); }
+    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r); if (P.quizPassed(id)) G.sound('small'); announceAchievements(); chrome(); }
   });
   document.addEventListener('reset', function (e) {
     if (!e.target.matches('form.quiz')) return;

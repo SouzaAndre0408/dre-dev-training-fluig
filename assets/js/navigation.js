@@ -22,7 +22,7 @@
   var MENU = [
     ['Início', [['', 'home', 'Dashboard'], ['trilha', 'map', 'Minha trilha'], ['pendencias', 'list', 'O que falta']]],
     ['Níveis', [['nivel/junior', 'sprout', 'Nível Junior'], ['nivel/pleno', 'rocket', 'Nível Pleno'], ['nivel/senior', 'compass', 'Nível Sênior']]],
-    ['Praticar', [['projetos', 'puzzle', 'Projetos práticos'], ['avaliacoes', 'target', 'Exercícios e avaliações'], ['erros', 'bug', 'Erros comuns']]],
+    ['Praticar', [['projetos', 'puzzle', 'Projetos práticos'], ['avaliacoes', 'target', 'Exercícios e avaliações'], ['revisao', 'repeat', 'Revisão dos erros'], ['erros', 'bug', 'Erros comuns']]],
     ['Consultar', [['configurar', 'wrench', 'Configurar no Fluig'], ['codigos', 'code', 'Biblioteca de códigos'], ['docs', 'book', 'Documentação']]],
     ['Meu espaço', [['caderno', 'notebook', 'Meu caderno'], ['favoritos', 'star', 'Favoritos'], ['conquistas', 'medal', 'Minhas conquistas'], ['config', 'settings', 'Configurações']]]
   ];
@@ -42,6 +42,7 @@
           var extra = '';
           var nv = m[0].indexOf('nivel/') === 0 ? m[0].slice(6) : '';
           if (nv) { var q = P.level(nv); extra = '<small class="count">' + q.done + '/' + q.total + '</small><i class="mini" aria-hidden="true"><i style="width:' + P.pct(q.done, q.total) + '%"></i></i>'; }
+          if (m[0] === 'revisao') { var nr = FA.review.paraHoje(); if (nr) extra = '<small class="count alerta">' + nr + '</small>'; }
           return '<li><a href="#/' + m[0] + '"' + (nv ? ' class="nv-' + nv + '"' : '') + (atual === m[0] ? ' aria-current="page"' : '') + '>' + FA.icon(m[1]) + '<span class="grow">' + m[2] + '</span>' + extra + '</a></li>';
         }).join('') + '</ul></div>';
       }).join('') + '</nav><div class="side-foot"><p class="assinatura"><span>Developed by</span><strong>André Souza</strong><em>DRE.dev</em></p></div>';

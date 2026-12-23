@@ -20,6 +20,7 @@
       achievements: {}, // id: data
       activity: [],   // {date,text}
       seconds: {},    // yyyy-mm-dd: segundos de estudo ativo
+      review: {},     // perguntaId: {stage,due} para a revisão dos erros
       last: null
     };
   }
@@ -59,6 +60,8 @@
     base.exams && Object.keys(base.exams).forEach(function (k) { var e = base.exams[k]; ['answers', 'rubric', 'evidence'].forEach(function (c) { if (!isObj(e[c])) e[c] = {}; }); });
     base.projects = entradas(base.projects);
     base.challenge = entradas(base.challenge);
+    base.review = entradas(base.review, ['stage']);
+    Object.keys(base.review).forEach(function (k) { base.review[k].due = txt(base.review[k].due); });
     Object.keys(base.seconds).forEach(function (k) { base.seconds[k] = num(base.seconds[k]); });
     if (base.pos.hash && !/^#\//.test(txt(base.pos.hash))) base.pos = {};
     return base;

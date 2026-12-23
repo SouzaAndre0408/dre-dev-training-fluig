@@ -1,0 +1,59 @@
+// Confere o conteúdo antes de publicar. Uso: node tools/validar.js
+const fs = require('fs'), vm = require('vm'), path = require('path');
+process.chdir(path.join(__dirname, '..'));
+const P = [];
+const html = fs.readFileSync('index.html', 'utf8');
+const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(s => s !== 'meu-progresso/progresso.js');
+
+// 1. todo script existe e compila
+for (const s of scripts) {
+  if (!fs.existsSync(s)) { P.push('script ausente: ' + s); continue; }
+  try { new vm.Script(fs.readFileSync(s, 'utf8'), { filename: s }); } catch (e) { P.push(s + ': ' + e.message); }
+}
+
+// 2. carrega o conteúdo
+const ctx = { console, document: { createElement: () => ({}), head: { appendChild() {} }, addEventListener() {} }, matchMedia: () => ({ matches: false }) };
+ctx.window = ctx; vm.createContext(ctx);
+for (const s of scripts.filter(s => s.startsWith('content/') || /\/(themes|core|icons|quizzes)\.js$/.test(s))) {
+  try { vm.runInContext(fs.readFileSync(s, 'utf8'), ctx, { filename: s }); } catch (e) { P.push(s + ': ' + e.message); }
+}
+const FA = ctx.FA;
+const codigo = (onde, c) => {
+  if (c.l !== 'js' || /\.json$/.test(c.f || '')) return;
+  try { new vm.Script(c.c); } catch (e) { P.push(onde + ': ' + e.message); }
+};
+
+const vistos = new Set();
+for (const l of FA.lessons) {
+  if (vistos.has(l.id)) P.push('id de aula repetido: ' + l.id);
+  vistos.add(l.id);
+  for (const k of ['title', 'goal', 'explain', 'visual', 'example', 'research', 'guided', 'challenge', 'checklist', 'src', 'min', 'diff'])
+    if (l[k] == null || l[k].length === 0) P.push(l.id + ': falta ' + k);
+  (l.pre || []).forEach(p => { if (!FA.byId(FA.lessons, p)) P.push(l.id + ': pré-requisito inexistente ' + p); });
+  (l.src || []).forEach(p => { if (!FA.links[p]) P.push(l.id + ': link inexistente ' + p); });
+  l.quiz.forEach(q => {
+    if (!(q.a >= 0 && q.a < q.opts.length)) P.push(q.id + ': resposta fora das alternativas');
+    if (new Set(q.opts).size !== q.opts.length) P.push(q.id + ': alternativas repetidas');
+    if (!q.why) P.push(q.id + ': sem explicação da resposta');
+  });
+  (l.code || []).forEach(c => {
+    for (const k of ['f', 'p', 'l', 'c', 'e', 'dep', 'res', 'test', 'err']) if (c[k] == null) P.push(l.id + ': código sem ' + k);
+    codigo(l.id + ' ' + c.f, c);
+  });
+}
+FA.codes.forEach(c => {
+  codigo('biblioteca ' + c.title, c);
+  if (c.lesson && !FA.byId(FA.lessons, c.lesson)) P.push('biblioteca aponta para aula inexistente: ' + c.lesson);
+});
+for (const [id, x] of Object.entries(FA.links)) if (!/^https:\/\//.test(x.url)) P.push('link sem https: ' + id);
+
+// 3. links internos e imagens citadas
+const tudo = JSON.stringify([FA.lessons, FA.projects, FA.erros, FA.config, FA.research, FA.codes]) + html;
+for (const m of tudo.matchAll(/#\/(aula|projeto|configurar)\/([\w-]+)/g)) {
+  const lista = { aula: FA.lessons, projeto: FA.projects, configurar: FA.config }[m[1]];
+  if (!FA.byId(lista, m[2])) P.push('link interno quebrado: ' + m[0]);
+}
+for (const m of tudo.matchAll(/assets\/(?:img|screenshots)\/[\w/.-]+\.\w+/g)) if (!fs.existsSync(m[0])) P.push('imagem ausente: ' + m[0]);
+
+if (P.length) { console.error(P.join('\n') + '\n\n' + P.length + ' problema(s).'); process.exit(1); }
+console.log('Sem problemas: ' + FA.lessons.length + ' aulas, ' + FA.codes.length + ' códigos, ' + Object.keys(FA.links).length + ' links.');

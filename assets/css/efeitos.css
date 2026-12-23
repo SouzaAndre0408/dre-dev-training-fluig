@@ -237,3 +237,9 @@ main .page-head .lv-bar .bar { margin: 0; }
 main .theme-group + .theme-group { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
 main .theme-group h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .15rem; }
 main .theme-group > .hint { margin: 0 0 .9rem; }
+/* revisão dos erros e aviso de erro */
+main[data-page="revisao"] { --sec: var(--highlight); }
+.sidebar .count.alerta { padding: 0 .5rem; border-radius: 99px; color: var(--on-primary); background: var(--gradient-button); font-weight: 700; }
+main .de-aula { display: block; margin: 0 0 .5rem; }
+main .reportar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .7rem; text-align: center; color: var(--muted); font-size: .9rem; }
+main .reportar small { flex-basis: 100%; }
