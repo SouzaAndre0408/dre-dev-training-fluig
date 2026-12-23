@@ -81,7 +81,9 @@
         ['Situação real', l.example, 0],
         ['Código comentado', (l.code || []).map(function (c, k) { return codeDoc(c, id, k); }).join(''), 1],
         ['Onde e como pesquisar', l.research, 0],
-        ['Exercício guiado no LAB', '<ol class="guided">' + l.guided.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol>', 1],
+        ['Exercício guiado no LAB', '<ol class="guided">' + l.guided.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol>' +
+          '<div class="guided-note"><label for="gd">Suas anotações do exercício</label><textarea id="gd" rows="5" data-input="guided-note" data-key="' + id + '" placeholder="Escreva aqui o que você fez, o que encontrou e as dúvidas que ficaram.">' + E(s.checks['guided.' + id] || '') + '</textarea>' +
+          '<small class="hint">Salva sozinho enquanto você digita. Não anote senhas nem dados pessoais.</small></div>', 1],
         ['Desafio individual', challenge, 0],
         ['Fixação', FA.quizzes.render(l.quiz, id, s.drafts[id] || (s.quiz[id] || {}).answers) + (s.quiz[id] ? '<p class="hint">Melhor resultado: ' + s.quiz[id].best + '% em ' + s.quiz[id].tries + ' tentativa(s).</p>' : ''), 1],
         ['Checklist: eu já sei', '<ul class="checks">' + checks + '</ul>', 0],
@@ -318,6 +320,7 @@
   document.addEventListener('input', function (e) {
     var t = e.target, kind = t.getAttribute('data-input'), key = t.getAttribute('data-key');
     if (kind === 'note') FA.notes.update(t.closest('[data-note]').getAttribute('data-note'), t.value);
+    else if (kind === 'guided-note') { if (t.value) st().checks['guided.' + key] = t.value; else delete st().checks['guided.' + key]; S.save(); }
     else if (kind === 'challenge-draft') { if (!st().challenge[key]) { st().checks['draft.' + key] = t.value; S.save(); } else {
       st().challenge[key].text = t.value;
       if (t.value.trim().length < 40) {

@@ -265,3 +265,7 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .modal.party:has(.party-lista) .medal { transform: scale(.68); margin-block: -1.2rem; animation: none; }
 .modal.party:has(.party-lista) .party-lista { max-height: none; }
 .modal.party:has(.party-lista) .toolbar { position: sticky; bottom: 0; padding: .5rem 0; background: var(--surface); }
+
+/* campo de anotações do exercício guiado */
+.guided-note { margin-top: var(--s3); }
+.guided-note label { display: block; font-weight: 600; }
