@@ -124,7 +124,7 @@
       return '<section class="card module hue-' + ordem % 4 + ' is-' + k + '"><div class="module-side"><span class="module-num">Módulo ' + ('0' + (ordem + 1)).slice(-2) + '</span><' + tag + '>' + E(m.title) + '</' + tag + '><p class="module-desc">' + m.desc + '</p>' +
         '<div class="module-meter">' + FA.ring(pc) + '<p><strong>' + p.done + ' de ' + p.total + '</strong> aulas concluídas<small>' + (falta ? (falta === 1 ? 'Falta 1' : 'Faltam ' + falta) : 'Módulo completo') + '</small></p></div>' +
         '<span class="selo"' + (k === 'locked' ? ' title="Recomendado após concluir o módulo anterior. Nada fica trancado."' : '') + '>' + FA.icon(selo[0]) + selo[1] + '</span></div>' +
-        '<div class="module-main">' + P.bar(p.done, p.total, m.title) + '<ul class="list">' + aulas.map(function (l) { return lessonLink(l); }).join('') + '</ul></div></section>';
+        '<div class="module-main"><ul class="list">' + aulas.map(function (l) { return lessonLink(l); }).join('') + '</ul></div></section>';
     }).join('');
   }
   var cta = function (href, icone, titulo, detalhe, feito) {
@@ -169,7 +169,7 @@
   pages.nivel = function (id) {
     var v = FA.byId(FA.levels, id); if (!v) return null;
     var p = P.level(id);
-    return h(v.icon + ' Nível ' + v.nome, v.lema + ' · ' + p.done + ' de ' + p.total + ' aulas') + '<div class="lv-bar lv-' + id + '">' + P.bar(p.done, p.total, 'Nível ' + v.nome) + '</div>' +
+    return h(v.icon + ' Nível ' + v.nome, v.lema + ' · ' + p.done + ' de ' + p.total + ' aulas').replace('</header>', '<div class="lv-bar lv-' + id + '">' + P.bar(p.done, p.total, 'Nível ' + v.nome) + '</div></header>') +
       (id === 'senior' ? '<p class="callout warn"><strong>Honestidade:</strong> este nível é um exercício de raciocínio e maturidade técnica. Não é certificação nem substitui anos de experiência.</p>' : '') +
       '<div class="level-sec lv-' + id + '">' + levelBlock(v, 'h2') + fechamento(v) + '</div>';
   };
@@ -229,7 +229,7 @@
 
   pages.caderno = function () {
     return h('Meu caderno', 'Todas as suas anotações, organizadas por aula.') +
-      '<div class="toolbar"><label class="sr-only" for="nf">Pesquisar nas notas</label><input id="nf" class="filter" type="search" data-input="filter" placeholder="Pesquisar nas minhas notas…"><button type="button" class="btn" data-action="note-new" data-lesson="geral">+ Nota geral</button></div>' +
+      '<div class="toolbar"><label class="sr-only" for="nf">Pesquisar nas notas</label><input id="nf" class="filter" type="search" data-input="filter" placeholder="Pesquisar nas minhas notas…"><button type="button" class="btn primary" data-action="note-new" data-lesson="geral">+ Nota geral</button></div>' +
       (st().notes.length ? '<div class="notes" data-lesson="geral">' + st().notes.slice().sort(function (a, b) { return (b.fav - a.fav) || a.lesson.localeCompare(b.lesson); }).map(function (n) { return '<div class="filterable">' + FA.notes.card(n, true) + '</div>'; }).join('') + '</div>' : empty('Nenhuma anotação ainda. Cada aula tem seu próprio caderno.'));
   };
 
