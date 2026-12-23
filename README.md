@@ -1,6 +1,6 @@
 # DRE.dev · Training Fluig
 
-Plataforma gratuita para estudar **TOTVS Fluig** do zero até temas avançados: 32 aulas, 3 projetos práticos, avaliações, biblioteca de códigos, caderno, favoritos e conquistas.
+Plataforma gratuita para estudar **TOTVS Fluig** do zero até temas avançados: 33 aulas, 3 projetos práticos, avaliações, biblioteca de códigos, caderno, favoritos e conquistas.
 
 ## 👉 [Abrir no navegador](https://souzaandre0408.github.io/dre-dev-training-fluig/)
 
@@ -107,7 +107,7 @@ Há dois ritmos, escolhidos no alto da aula: **Rápido** (o essencial; o resto f
 
 | Nível | Assuntos | Aulas | Projeto ao final |
 |---|---|---|---|
-| 🟢 **Junior** | Plataforma, base web, formulários, processos | 13 | Solicitação interna de equipamento |
+| 🟢 **Junior** | Plataforma, base web, formulários, processos | 14 | Solicitação interna de equipamento |
 | 🔵 **Pleno** | Datasets, regras e permissões, integrações, widgets e depuração | 13 | Compras com alçada e regras |
 | 🌸 **Sênior** | Arquitetura, ciclo de vida e diagnóstico | 6 | Reembolso corporativo modular |
 

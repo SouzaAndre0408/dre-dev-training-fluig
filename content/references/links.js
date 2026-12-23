@@ -9,6 +9,9 @@
   L('tdn-data', 'oficial', T, PT, 'Datasets', 'Desenvolvimento de Datasets', 'https://tdn.totvs.com/display/public/fluig/Desenvolvimento+de+Datasets', 'Simples, avançado, sincronizado e internos.');
   L('tdn-sql', 'oficial', T, PT, 'Banco externo', 'Datasets acessando banco de dados externo', 'https://tdn.totvs.com/x/OgFlDw', 'Leitura obrigatória antes de qualquer SQL em dataset.');
   L('tdn-studio', 'oficial', T, PT, 'Eclipse + Fluig Studio', 'Fluig Studio', 'https://tdn.totvs.com/display/public/fluig/Fluig+Studio', 'Servidor, projeto, diagrama, importação e exportação.');
+  L('tdn-install', 'oficial', T, PT, 'Instalação do Fluig Studio', 'Guia de instalação Fluig Studio', 'https://tdn.totvs.com/pages/viewpage.action?pageId=73078179', 'Passo a passo do plugin e versões do Eclipse e do Java.');
+  L('eclipse-201909', 'oficial', 'Eclipse Foundation', 'Inglês', 'Download do Eclipse', 'Eclipse 2019-09: pacotes para download', 'https://www.eclipse.org/downloads/packages/release/2019-09/r', 'Versão antiga, usada junto com o Fluig Studio.');
+  L('temurin11', 'oficial', 'Eclipse Adoptium', 'Inglês', 'Download do JDK 11', 'Temurin 11 (OpenJDK)', 'https://adoptium.net/temurin/releases/?version=11', 'Java 11 gratuito para rodar o Eclipse.');
   L('tdn-widget', 'oficial', T, PT, 'Widgets', 'Widgets', 'https://tdn.totvs.com/x/jSiDC', 'SuperWidget, Angular e PO UI.');
   L('tdn-seg', 'oficial', T, PT, 'Segurança', 'Segurança da plataforma', 'https://tdn.totvs.com/pages/viewpage.action?pageId=270087659', 'Recomendações oficiais de segurança.');
   L('api', 'oficial', 'TOTVS', 'Português/Inglês', 'API REST', 'api.fluig.com', 'https://api.fluig.com/', 'Endpoints, payloads e versões da API pública.');
