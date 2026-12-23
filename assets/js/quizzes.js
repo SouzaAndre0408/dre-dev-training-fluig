@@ -22,7 +22,7 @@
   };
 
   /* corrige, mostra o retorno e devolve {right,total,answered,byMod,answers} */
-  Q.grade = function (form, questions, showAnswer) {
+  Q.grade = function (form, questions) {
     var r = { right: 0, total: questions.length, answered: 0, byMod: {}, answers: {} };
     questions.forEach(function (q) {
       var box = form.querySelector('[data-q="' + q.id + '"]');
@@ -36,7 +36,7 @@
       box.classList.toggle('ok', ok); box.classList.toggle('bad', !ok);
       fb.hidden = false;
       fb.innerHTML = ok ? '<strong>✓ Correto.</strong> ' + q.why
-        : '<strong>✗ ' + (sel ? 'Ainda não.' : 'Sem resposta.') + '</strong> ' + (showAnswer ? 'Resposta: <em>' + FA.esc(q.opts[q.a]) + '</em>. ' + q.why : (q.hint || 'Releia a explicação e tente de novo.'));
+        : '<strong>✗ ' + (sel ? 'Ainda não.' : 'Sem resposta.') + '</strong> ' + (q.hint || 'Releia a explicação e tente de novo.');
     });
     return r;
   };

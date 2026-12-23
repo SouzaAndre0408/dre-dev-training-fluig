@@ -271,7 +271,7 @@
         '<h3>O que revisar</h3>' + list(mods.filter(function (x) { return x.pct < 70; }).map(function (x) { return E(x.m.title) + ' (' + x.pct + '% na teoria)'; })) +
         '<h3>O que ainda apresenta dificuldade ou precisa ser demonstrado</h3>' + list(weak.map(function (c) { return c.nome + ': ' + c.prova; })) + '</section>';
     }
-    return h('Avaliação · Nível ' + v.nome, 'Aprovação: nota final ≥ 70, pelo menos 70% na teoria e nenhuma competência prática sem evidência. A aprovação libera a conclusão das aulas do nível seguinte. A resposta das objetivas só aparece depois de duas tentativas.') + diag +
+    return h('Avaliação · Nível ' + v.nome, 'Aprovação: nota final ≥ 70, pelo menos 70% na teoria e nenhuma competência prática sem evidência. A aprovação libera a conclusão das aulas do nível seguinte. O quiz não revela a resposta certa: quem erra relê a explicação e tenta de novo.') + diag +
       '<article class="lesson" data-exam="' + level + '"><section class="card"><h2>Parte 1 · Teoria e leitura de código (30%)</h2>' + FA.quizzes.render(qs, 'exam', st().drafts['exam.' + level] || e.answers) + '</section>' +
       '<section class="card"><h2>Parte 2 · Prática (70%)</h2><p>Avalie-se com rigor. Sem evidência de pelo menos 30 caracteres, a competência não pontua. Se puder, peça a alguém que já trabalha com Fluig para revisar.</p>' +
       FA.rubric.map(function (c) {

@@ -61,7 +61,7 @@
     var todas = perguntas();
     var qs = atual.ids.map(function (id) { return todas.filter(function (x) { return x.q.id === id; })[0].q; });
     if (form.querySelectorAll('input:checked').length < qs.length) { FA.toast('Responda todas as perguntas antes de corrigir.', 'err'); return; }
-    var r = FA.quizzes.grade(form, qs, true);
+    var r = FA.quizzes.grade(form, qs);
     qs.forEach(function (q) {
       var e = st().review[q.id];
       if (r.answers[q.id] !== q.a) R.errou(q.id);

@@ -4,7 +4,6 @@
   var st = function () { return S.state; };
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var main = $('#main');
-  var attempts = {};   // tentativas de quiz por formulário, nesta sessão
   var helped = {};     // aulas em que dica ou solução foi aberta, nesta sessão
 
 
@@ -373,13 +372,11 @@
     if (id === 'revisao') { FA.review.corrigir(f); return; }
     var level = isExam && f.closest('[data-exam]').getAttribute('data-exam');
     var qs = isExam ? FA.quizzes.examQuestions(level) : FA.byId(FA.lessons, id).quiz;
-    var key = level || id;
     if (f.querySelectorAll('input:checked').length < qs.length) { FA.toast('Responda todas as perguntas antes de corrigir.', 'err'); return; }
     delete st().drafts[isExam ? 'exam.' + level : id];
-    attempts[key] = (attempts[key] || 0) + 1;
-    var r = FA.quizzes.grade(f, qs, attempts[key] >= 2);
+    var r = FA.quizzes.grade(f, qs);
     var pct = Math.round(r.right / r.total * 100);
-    $('.quiz-result', f).textContent = r.right + ' de ' + r.total + ' (' + pct + '%)' + (pct >= 70 ? ' — muito bem!' : ' — tente de novo; na 2ª tentativa mostro a resposta.');
+    $('.quiz-result', f).textContent = r.right + ' de ' + r.total + ' (' + pct + '%)' + (pct >= 70 ? ' — muito bem!' : ' — releia a explicação e tente de novo.');
     if (isExam) { st().drafts['exam.' + level] = r.answers; S.save(); } // o diagnóstico só muda em "Gerar diagnóstico"
     else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r);
       if (P.quizValido(id)) G.sound('small');
@@ -393,7 +390,7 @@
       var level = f.closest('[data-exam]').getAttribute('data-exam'), ex = exam(level);
       if (ex.approved && !confirm('Refazer a prova anula a aprovação atual deste nível até você gerar um novo diagnóstico. Continuar?')) { e.preventDefault(); return; }
       var tinha = !!ex.date;
-      ex.answers = {}; ex.approved = false; delete ex.date; delete st().drafts['exam.' + level]; delete attempts[level];
+      ex.answers = {}; ex.approved = false; delete ex.date; delete st().drafts['exam.' + level];
       S.save();
       if (tinha) { FA.render(true); FA.toast('Prova zerada. Responda e gere o diagnóstico de novo.'); return; }
     } else if (FA.byId(FA.lessons, id)) {
