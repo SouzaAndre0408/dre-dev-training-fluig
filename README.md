@@ -88,7 +88,7 @@ O `ABRIR-TRAINING.cmd` liga um pequeno servidor que atende apenas o seu computad
 2. **Entenda e Veja:** explicação curta e um desenho.
 3. **Código comentado:** leia as observações antes de copiar. Repare onde o arquivo fica e quem o chama.
 4. **Exercício guiado no LAB:** faça no seu ambiente, digitando o código.
-5. **Fixação:** responda o questionário (70% ou mais conta como aprovado).
+5. **Fixação:** responda o questionário (é preciso 70% ou mais para concluir a aula).
 6. **Aprofundar:** situação real, desafio individual, erros comuns e links.
 7. **Concluir aula:** só quando conseguir explicar o que fez.
 
@@ -111,7 +111,7 @@ Há dois ritmos, escolhidos no alto da aula: **Rápido** (o essencial; o resto f
 | 🔵 **Pleno** | Datasets, regras e permissões, integrações, widgets e depuração | 12 | Compras com alçada e regras |
 | 🌸 **Sênior** | Arquitetura, ciclo de vida e diagnóstico | 6 | Reembolso corporativo modular |
 
-Nada fica trancado: a ordem é uma recomendação. Cada nível fecha com um projeto e uma avaliação (teoria 30% e prática 70%; aprovação com 70). A prática é uma **autoavaliação** guiada, então vale pedir a alguém experiente para revisar. O nível Sênior é um exercício de maturidade técnica, não uma certificação.
+A leitura é livre, mas avançar tem regra: **para concluir uma aula**, é preciso acertar 70% no quiz dela (com 3 perguntas, as 3; dá para refazer quantas vezes quiser). **Para concluir aulas do Pleno e do Sênior**, é preciso ser aprovada na avaliação dos níveis anteriores. Cada nível fecha com um projeto e uma avaliação (teoria 30% e prática 70%; aprovação com nota 70 e pelo menos 70% na teoria). A prática é uma **autoavaliação** guiada, então vale pedir a alguém experiente para revisar. O nível Sênior é um exercício de maturidade técnica, não uma certificação.
 
 ### XP
 Concluir aula: 10 · passar no questionário: 40 · desafio: 60 (+20 sem ajuda) · projeto: 300 · avaliação aprovada: 200.

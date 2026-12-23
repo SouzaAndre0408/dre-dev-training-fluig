@@ -59,6 +59,7 @@
     base.exams = entradas(base.exams, ['final', 'teoria', 'pratica', 'score']);
     base.exams && Object.keys(base.exams).forEach(function (k) { var e = base.exams[k]; ['answers', 'rubric', 'evidence'].forEach(function (c) { if (!isObj(e[c])) e[c] = {}; }); });
     base.projects = entradas(base.projects);
+    Object.keys(base.exams).forEach(function (k) { var x = base.exams[k]; if (x.approved && x.teoria !== undefined && x.teoria < 70) x.approved = false; });
     base.challenge = entradas(base.challenge);
     base.review = entradas(base.review, ['stage']);
     Object.keys(base.review).forEach(function (k) { base.review[k].due = txt(base.review[k].due); });

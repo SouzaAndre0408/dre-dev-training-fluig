@@ -8,7 +8,17 @@
   P.module = function (id) { var l = P.lessonsOf(function (x) { return x.mod === id; }); return { done: P.count(l), total: l.length }; };
   P.level = function (id) { var l = P.lessonsOf(function (x) { return x.level === id; }); return { done: P.count(l), total: l.length }; };
   P.next = function () { return FA.lessons.filter(function (l) { return !st().done[l.id]; })[0] || null; };
-  P.quizPassed = function (id) { var q = st().quiz[id]; return !!q && q.best >= 70; };
+  P.MINIMO = 70;
+  P.quizPassed = function (id) { var q = st().quiz[id]; return !!q && q.best >= P.MINIMO; };
+  /* o que falta para poder concluir a aula (null = pode). A leitura é sempre livre; só a conclusão tem regra.
+     Aula já concluída nunca é reaberta por estas regras. */
+  P.bloqueio = function (l) {
+    var niveis = FA.levels.map(function (v) { return v.id; });
+    for (var i = 0; i < niveis.indexOf(l.level); i++) {
+      if (!(st().exams[niveis[i]] || {}).approved) return { tipo: 'nivel', nivel: FA.levels[i] };
+    }
+    return P.quizPassed(l.id) ? null : { tipo: 'quiz' };
+  };
   P.challengeDone = function (id) { return !!st().challenge[id]; };
   P.projectDone = function (id) { return !!(st().projects[id] || {}).done; };
   P.exercises = function () { return Object.keys(st().quiz).length + Object.keys(st().challenge).length; };
@@ -17,7 +27,7 @@
     return t / 3600;
   };
   P.studyDays = function () { var s = st().seconds; return Object.keys(s).filter(function (k) { return s[k] >= 60; }).length; };
-  /* um módulo está "liberado" quando o anterior foi concluído. É só visual: nada fica trancado. */
+  /* um módulo está "liberado" quando o anterior foi concluído. É só o selo da trilha; as regras para concluir ficam em P.bloqueio. */
   P.unlocked = function (modId) {
     var i = FA.modules.map(function (m) { return m.id; }).indexOf(modId);
     if (i <= 0) return true;

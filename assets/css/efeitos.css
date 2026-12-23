@@ -252,3 +252,6 @@ main[data-page="revisao"] { --sec: var(--highlight); }
 main .de-aula { display: block; margin: 0 0 .5rem; }
 main .reportar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .7rem; text-align: center; color: var(--muted); font-size: .9rem; }
 main .reportar small { flex-basis: 100%; }
+/* conclusão ainda bloqueada */
+main .btn.is-locked { display: inline-flex; align-items: center; gap: .45rem; border-style: dashed; color: var(--muted); }
+main .btn.is-locked svg { width: 1.05em; height: 1.05em; }

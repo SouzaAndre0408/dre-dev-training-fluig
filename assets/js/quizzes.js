@@ -56,7 +56,7 @@
     return out;
   };
 
-  /* prática pesa 70%, teoria 30%. Aprovação: nota final >= 70 e nenhuma competência prática zerada. */
+  /* prática pesa 70%, teoria 30%. Aprovação: nota final >= 70, teoria >= 70 e nenhuma competência prática zerada. */
   Q.examScore = function (level, ex) {
     var qs = Q.examQuestions(level), right = qs.filter(function (q) { return (ex.answers || {})[q.id] === q.a; }).length;
     var crit = FA.rubric, pts = 0, zero = false;
@@ -69,7 +69,7 @@
     });
     var teoria = qs.length ? right / qs.length * 100 : 0, pratica = pts / (crit.length * 2) * 100;
     var final = Math.round(teoria * 0.3 + pratica * 0.7);
-    return { teoria: Math.round(teoria), pratica: Math.round(pratica), final: final, approved: final >= 70 && !zero };
+    return { teoria: Math.round(teoria), pratica: Math.round(pratica), final: final, approved: final >= 70 && Math.round(teoria) >= 70 && !zero };
   };
 
   FA.rubric = [

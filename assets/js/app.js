@@ -37,6 +37,23 @@
       FA.explicaCodigo(c, lesson, k) + FA.codeBlock(c.c, c.l, c.f) + FA.funcoesDe(c) + '<h4>Parte por parte</h4><ul>' + c.e.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       '<dl class="meta wide"><div><dt>Dependências</dt><dd>' + c.dep + '</dd></div><div><dt>Resultado esperado</dt><dd>' + c.res + '</dd></div><div><dt>Como testar</dt><dd>' + c.test + '</dd></div><div><dt>Erros comuns</dt><dd>' + c.err + '</dd></div></dl></div>';
   }
+  /* botões e texto de conclusão, conforme o que ainda falta */
+  function conclusao(l) {
+    var feita = !!st().done[l.id], b = feita ? null : P.bloqueio(l);
+    var falta = !b ? '' : b.tipo === 'quiz' ? 'Para concluir, acerte pelo menos ' + P.MINIMO + '% no quiz desta aula (seção Fixação).'
+      : 'Você pode ler à vontade. Para concluir aulas deste nível, seja aprovada antes na <a href="#/avaliacao/' + b.nivel.id + '">avaliação do nível ' + b.nivel.nome + '</a>.';
+    return {
+      topo: '<button type="button" class="btn done-btn' + (feita ? ' is-done' : b ? ' is-locked' : ' primary') + '" data-action="done" aria-pressed="' + feita + '">' + (feita ? '✓ Concluída' : b ? FA.icon('lock') + 'Concluir aula' : 'Concluir aula') + '</button>',
+      fim: '<section class="finish' + (feita ? ' is-done' : '') + '"><div><h2>' + (feita ? '✓ Aula concluída' : b ? 'Falta pouco para concluir' : 'Terminou esta aula?') + '</h2><p>' + (feita ? 'Siga para a próxima quando quiser.' : b ? falta : 'Marque para somar XP e atualizar o seu progresso.') + '</p></div>' +
+        '<button type="button" class="btn ' + (feita ? '' : b ? 'is-locked big' : 'primary big') + '" data-action="done">' + (feita ? 'Desmarcar' : b ? FA.icon('lock') + 'Marcar como concluída' : 'Marcar como concluída') + '</button></section>'
+    };
+  }
+  /* depois de corrigir o quiz, libera os botões sem redesenhar a aula (o retorno das respostas fica na tela) */
+  function atualizarConclusao(id) {
+    var c = conclusao(FA.byId(FA.lessons, id)), topo = $('.done-btn', main), fim = $('.finish', main);
+    if (topo) topo.outerHTML = c.topo;
+    if (fim) fim.outerHTML = c.fim;
+  }
   function lessonPage(id) {
     var l = FA.byId(FA.lessons, id); if (!l) return null;
     var i = FA.lessons.indexOf(l), prev = FA.lessons[i - 1], next = FA.lessons[i + 1], m = FA.byId(FA.modules, l.mod), s = st();
@@ -56,7 +73,7 @@
       '<nav class="crumbs" aria-label="Você está em"><a href="#/nivel/' + l.level + '">Nível ' + FA.byId(FA.levels, l.level).nome + '</a> › ' + E(m.title) + '</nav>' +
       '<header class="page-head lesson-head"><div class="title-row"><h1>' + E(l.title) + '</h1><div class="head-actions">' +
       '<button type="button" class="btn icon-fav" data-action="fav" aria-pressed="' + !!s.favs[id] + '" title="' + (s.favs[id] ? 'Tirar dos favoritos' : 'Favoritar') + '" aria-label="Favoritar aula">' + (s.favs[id] ? '★' : '☆') + '</button>' +
-      '<button type="button" class="btn done-btn' + (isDone ? ' is-done' : ' primary') + '" data-action="done" aria-pressed="' + isDone + '">' + (isDone ? '✓ Concluída' : 'Concluir aula') + '</button></div></div>' +
+      conclusao(l).topo + '</div></div>' +
       '<div class="chips"><span>Aula ' + (i + 1) + ' de ' + FA.lessons.length + '</span><span>Dificuldade: ' + ['básica', 'intermediária', 'avançada'][l.diff - 1] + '</span><span>Pré-requisitos: ' + pre + '</span></div></header>' +
       lessonBody(l, s, [
         ['Objetivo', '<p class="goal">' + l.goal + '</p>', 1],
@@ -74,8 +91,7 @@
         ['Aprenda mais — documentação e aulas complementares', '<ul class="refs">' + l.src.map(FA.linkCard).join('') + '</ul>', 0],
         ['Próxima etapa', next ? '<p>Em <strong>' + E(next.title) + '</strong> você vai ' + next.goal.charAt(0).toLowerCase() + next.goal.slice(1) + '</p>' : '<p>Você chegou ao fim das aulas. Finalize o <a href="#/projeto/pr3">Projeto 03</a> e a <a href="#/avaliacao/senior">avaliação Sênior</a>.</p>', 1]
       ]) +
-      '<section class="finish' + (isDone ? ' is-done' : '') + '"><div><h2>' + (isDone ? '✓ Aula concluída' : 'Terminou esta aula?') + '</h2><p>' + (isDone ? 'Siga para a próxima quando quiser.' : 'Marque para somar XP e atualizar o seu progresso.') + '</p></div>' +
-      '<button type="button" class="btn ' + (isDone ? '' : 'primary big') + '" data-action="done">' + (isDone ? 'Desmarcar' : 'Marcar como concluída') + '</button></section>' + reportar(l) +
+      conclusao(l).fim + reportar(l) +
       '<nav class="pager">' + (prev ? '<a class="btn" href="#/aula/' + prev.id + '">← ' + E(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="btn primary" href="#/aula/' + next.id + '">' + E(next.title) + ' →</a>' : '<span></span>') + '</nav></article>';
   }
 
@@ -174,6 +190,15 @@
     done: function () {
       var id = route().split('/')[1], l = FA.byId(FA.lessons, id);
       if (st().done[id]) { delete st().done[id]; S.log('Aula reaberta: ' + l.title); S.save(); FA.render(true); return; }
+      var b = P.bloqueio(l);
+      if (b) {
+        if (b.tipo === 'quiz') {
+          FA.toast('Acerte pelo menos ' + P.MINIMO + '% no quiz para concluir esta aula.', 'err');
+          var quiz = $('form.quiz', main);
+          if (quiz) quiz.scrollIntoView({ behavior: FA.reduced() ? 'auto' : 'smooth', block: 'center' });
+        } else FA.toast('Primeiro seja aprovada na avaliação do nível ' + b.nivel.nome + '.', 'err');
+        return;
+      }
       st().done[id] = new Date().toISOString(); S.log('Aula concluída: ' + l.title); S.save();
       var m = P.module(l.mod), nxt = P.next();
       FA.render(true); announceAchievements();
@@ -181,7 +206,7 @@
         G.celebrate('🏅 Módulo concluído!', '<p>Você fechou <strong>' + E(FA.byId(FA.modules, l.mod).title) + '</strong>. ' + (nxt ? 'Próximo módulo liberado.' : '') + '</p>' + (nxt ? '<p>A seguir: ' + E(nxt.title) + '</p>' : ''));
       } else {
         G.confetti(); G.sound('small');
-        FA.notify.show({ icon: FA.icon('target'), title: 'Aula concluída!', xp: 10, text: P.quizPassed(id) ? 'Mandou bem. Siga para a próxima.' : 'Faça o quiz para ganhar mais 40 XP.' });
+        FA.notify.show({ icon: FA.icon('target'), title: 'Aula concluída!', xp: 10, text: 'Mandou bem. Siga para a próxima.' });
       }
     },
     'challenge-done': function (btn) {
@@ -327,7 +352,7 @@
     var pct = Math.round(r.right / r.total * 100);
     $('.quiz-result', f).textContent = r.right + ' de ' + r.total + ' (' + pct + '%)' + (pct >= 70 ? ' — muito bem!' : ' — tente de novo; na 2ª tentativa mostro a resposta.');
     if (isExam) { exam(level).answers = r.answers; S.save(); }
-    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r); if (P.quizPassed(id)) G.sound('small'); announceAchievements(); chrome(); }
+    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r); if (P.quizPassed(id)) G.sound('small'); atualizarConclusao(id); announceAchievements(); chrome(); }
   });
   document.addEventListener('reset', function (e) {
     if (!e.target.matches('form.quiz')) return;

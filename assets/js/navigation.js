@@ -129,7 +129,7 @@
       var ordem = FA.modules.indexOf(m);
       return '<section class="card module hue-' + ordem % 4 + ' is-' + k + '"><div class="module-side"><span class="module-num">Módulo ' + ('0' + (ordem + 1)).slice(-2) + '</span><' + tag + '>' + E(m.title) + '</' + tag + '><p class="module-desc">' + m.desc + '</p>' +
         '<div class="module-meter">' + FA.ring(pc) + '<p><strong>' + p.done + ' de ' + p.total + '</strong> aulas concluídas<small>' + (falta ? (falta === 1 ? 'Falta 1' : 'Faltam ' + falta) : 'Módulo completo') + '</small></p></div>' +
-        '<span class="selo"' + (k === 'locked' ? ' title="Recomendado após concluir o módulo anterior. Nada fica trancado."' : '') + '>' + FA.icon(selo[0]) + selo[1] + '</span></div>' +
+        '<span class="selo"' + (k === 'locked' ? ' title="Recomendado após concluir o módulo anterior. A leitura é livre."' : '') + '>' + FA.icon(selo[0]) + selo[1] + '</span></div>' +
         '<div class="module-main"><ul class="list">' + aulas.map(function (l) { return lessonLink(l); }).join('') + '</ul></div></section>';
     }).join('');
   }
@@ -159,7 +159,7 @@
       (next ? '<a class="next-up" href="#/aula/' + next.id + '"><span class="play">' + FA.icon('arrow') + '</span><span><small>Próxima aula · ' + next.min + ' min</small><strong>' + E(next.title) + '</strong></span></a>' : '') + '</div>' +
       '<div class="hero-ring">' + FA.ring(pc, 'giga', '<b>' + pc + '%</b><small>' + n + ' de ' + total + ' aulas</small>') +
       '<a class="medals" href="#/conquistas">' + FA.icon('trophy') + '<span><b>' + medalhas.length + '</b> de ' + G.list.length + ' conquistas</span></a></div>' +
-      '<p class="facts"><span>' + FA.icon('bolt') + 'Cerca de ' + Math.round(min * 0.4 / 60) + ' h no modo Rápido</span><span>' + FA.icon('book') + Math.round(min / 60) + ' h no Completo (estimativas)</span><span>' + FA.icon('puzzle') + 'Três projetos: 30 a 50 h</span><span>' + FA.icon('lock') + 'Nada fica trancado: o cadeado só indica a ordem</span></p></section>';
+      '<p class="facts"><span>' + FA.icon('bolt') + 'Cerca de ' + Math.round(min * 0.4 / 60) + ' h no modo Rápido</span><span>' + FA.icon('book') + Math.round(min / 60) + ' h no Completo (estimativas)</span><span>' + FA.icon('puzzle') + 'Três projetos: 30 a 50 h</span><span>' + FA.icon('lock') + 'Leitura livre: concluir exige 70% no quiz e a avaliação do nível anterior</span></p></section>';
     var jornada = '<div class="journey">' + FA.levels.map(function (v) {
       var p = P.level(v.id);
       return '<button type="button" class="card stage lv-' + v.id + (v.id === aqui ? ' here' : '') + '" data-action="goto" data-target="nivel-' + v.id + '">' + FA.ring(P.pct(p.done, p.total), '', v.icon) +
@@ -271,7 +271,7 @@
         '<h3>O que revisar</h3>' + list(mods.filter(function (x) { return x.pct < 70; }).map(function (x) { return E(x.m.title) + ' (' + x.pct + '% na teoria)'; })) +
         '<h3>O que ainda apresenta dificuldade ou precisa ser demonstrado</h3>' + list(weak.map(function (c) { return c.nome + ': ' + c.prova; })) + '</section>';
     }
-    return h('Avaliação · Nível ' + v.nome, 'Aprovação: nota final ≥ 70 e nenhuma competência prática sem evidência. A resposta das objetivas só aparece depois de duas tentativas.') + diag +
+    return h('Avaliação · Nível ' + v.nome, 'Aprovação: nota final ≥ 70, pelo menos 70% na teoria e nenhuma competência prática sem evidência. A aprovação libera a conclusão das aulas do nível seguinte. A resposta das objetivas só aparece depois de duas tentativas.') + diag +
       '<article class="lesson" data-exam="' + level + '"><section class="card"><h2>Parte 1 · Teoria e leitura de código (30%)</h2>' + FA.quizzes.render(qs, 'exam', st().drafts['exam.' + level] || e.answers) + '</section>' +
       '<section class="card"><h2>Parte 2 · Prática (70%)</h2><p>Avalie-se com rigor. Sem evidência de pelo menos 30 caracteres, a competência não pontua. Se puder, peça a alguém que já trabalha com Fluig para revisar.</p>' +
       FA.rubric.map(function (c) {
