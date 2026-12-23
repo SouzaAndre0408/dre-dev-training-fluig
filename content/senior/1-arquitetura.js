@@ -185,7 +185,7 @@ FA.lesson({
   id: 's06', mod: 's-ciclo', min: 65, diff: 3, pre: ['s03', 's05'], title: 'Diagnóstico de problemas complexos e documentação',
   goal: 'Investigar falhas intermitentes e comunicar causa, impacto e prevenção.',
   explain: '<p>Falha intermitente pede <strong>correlação</strong>, não sorte: junte horário, usuário, solicitação, tentativa e duração. Formule hipóteses, diga o que as refutaria e teste uma por vez. Compare o que funciona com o que não funciona (usuário, versão, dado, horário).</p><p>Feche com um relatório curto <strong>sem culpados</strong>: impacto, linha do tempo, causa raiz, correção, prevenção.</p><p><strong>Entrevista</strong>: responda com situação, tarefa, ação e resultado (STAR), e diga com honestidade o que fez e o que só estudou.</p>',
-  visual: D.table(['Hipótese', 'Como refutar', 'Resultado'], [['ERP lento no fechamento', 'Comparar durações por horário', '—'], ['Dado específico quebra o JSON', 'Reenviar o mesmo pedido em HOM', '—'], ['Concorrência duplica', 'Verificar chaves repetidas', '—']], 'Quadro de hipóteses: preencha antes de mexer.'),
+  visual: D.table(['Hipótese', 'Como refutar', 'Resultado'], [['ERP lento no fechamento', 'Comparar durações por horário', '—'], ['Dado específico quebra o JSON', 'Reenviar o mesmo pedido em HOM', '—'], ['Concorrência duplica', 'Verificar chaves repetidas', '—']], 'Modelo de quadro de hipóteses: monte o seu antes de mexer.'),
   example: '<p>“Às vezes a integração duplica o título.” Acontece quando o ERP demora mais que o timeout: a resposta se perde e a tentativa seguinte cria outro.</p>',
   code: [{ f: 'log estruturado', p: 'Dataset/atividade de integração', l: 'js', c: c`
 // O FLUIG chama quando a solicitação chega na atividade de serviço nº 7
