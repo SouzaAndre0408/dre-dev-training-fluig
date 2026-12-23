@@ -255,3 +255,13 @@ main .reportar small { flex-basis: 100%; }
 /* conclusão ainda bloqueada */
 main .btn.is-locked { display: inline-flex; align-items: center; gap: .45rem; border-style: dashed; color: var(--muted); }
 main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
+/* várias conquistas na mesma janela */
+.party-lista { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .4rem; max-height: 34vh; overflow: auto; text-align: left; }
+.party-lista li { display: flex; align-items: center; gap: .7rem; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: 10px; }
+.party-lista li > b { font-size: 1.4rem; }
+.party-lista small { display: block; color: var(--muted); }
+/* a janela nunca passa da altura da tela: o botão Continuar fica sempre alcançável */
+.overlay .modal.party { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.modal.party:has(.party-lista) .medal { transform: scale(.68); margin-block: -1.2rem; animation: none; }
+.modal.party:has(.party-lista) .party-lista { max-height: none; }
+.modal.party:has(.party-lista) .toolbar { position: sticky; bottom: 0; padding: .5rem 0; background: var(--surface); }

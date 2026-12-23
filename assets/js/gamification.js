@@ -130,12 +130,29 @@
     else { var ok = document.getElementById('celOk'); if (ok) ok.textContent = 'Continuar (+' + fila.length + ')'; }
   }
 
-  G.celebrate = function (titulo, html) {
-    enfileirar('<div class="medal" aria-hidden="true"><span>🏅</span></div><h2 id="celT">' + titulo + '</h2>' + html);
-  };
-  G.achievement = function (a) {
-    var ganhas = Object.keys(st().achievements).length, r = G.rank();
-    enfileirar('<p class="party-kicker">Conquista desbloqueada!</p><div class="medal" aria-hidden="true"><span>' + a.icon + '</span></div><h2 id="celT">' + a.nome + '</h2><p>' + a.como + '</p>' +
-      '<p class="party-stats"><b>' + ganhas + '/' + G.list.length + '</b> conquistas · <b>' + G.xp() + ' XP</b> · ' + r.nome + '</p>');
-  };
+  /* tudo o que um mesmo clique desbloqueia sai em UMA janela só */
+  var lote = [];
+  function juntar(item) {
+    if (!lote.length) setTimeout(montar, 0);
+    lote.push(item);
+  }
+  function montar() {
+    var itens = lote, festas = itens.filter(function (x) { return !x.a; }), novas = itens.filter(function (x) { return x.a; }).map(function (x) { return x.a; });
+    lote = [];
+    var medalha = function (i) { return '<div class="medal" aria-hidden="true"><span>' + i + '</span></div>'; };
+    var placar = function () { return '<p class="party-stats"><b>' + Object.keys(st().achievements).length + '/' + G.list.length + '</b> conquistas · <b>' + G.xp() + ' XP</b> · ' + G.rank().nome + '</p>'; };
+    var lista = function () {
+      return '<ul class="party-lista">' + novas.map(function (a) { return '<li><b aria-hidden="true">' + a.icon + '</b><span><strong>' + a.nome + '</strong><small>' + a.como + '</small></span></li>'; }).join('') + '</ul>';
+    };
+    if (festas.length) {
+      enfileirar(medalha('🏅') + '<h2 id="celT">' + festas[0].titulo + '</h2>' + festas.map(function (x) { return x.html; }).join('') +
+        (novas.length ? '<p class="party-kicker">' + (novas.length > 1 ? 'Conquistas desbloqueadas' : 'Conquista desbloqueada') + '</p>' + lista() + placar() : ''));
+    } else if (novas.length === 1) {
+      enfileirar('<p class="party-kicker">Conquista desbloqueada!</p>' + medalha(novas[0].icon) + '<h2 id="celT">' + novas[0].nome + '</h2><p>' + novas[0].como + '</p>' + placar());
+    } else {
+      enfileirar(medalha('🏆') + '<h2 id="celT">' + novas.length + ' conquistas de uma vez!</h2>' + lista() + placar());
+    }
+  }
+  G.celebrate = function (titulo, html) { juntar({ titulo: titulo, html: html }); };
+  G.achievement = function (a) { juntar({ a: a }); };
 })();

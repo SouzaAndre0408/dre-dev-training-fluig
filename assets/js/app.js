@@ -202,7 +202,8 @@
       st().done[id] = new Date().toISOString(); S.log('Aula concluída: ' + l.title); S.save();
       var m = P.module(l.mod), nxt = P.next();
       FA.render(true); announceAchievements();
-      if (m.done === m.total) {
+      if (m.done === m.total && !st().checks['festa.' + l.mod]) { // a festa do módulo acontece uma vez só
+        st().checks['festa.' + l.mod] = true; S.save();
         G.celebrate('🏅 Módulo concluído!', '<p>Você fechou <strong>' + E(FA.byId(FA.modules, l.mod).title) + '</strong>. ' + (nxt ? 'Próximo módulo liberado.' : '') + '</p>' + (nxt ? '<p>A seguir: ' + E(nxt.title) + '</p>' : ''));
       } else {
         G.confetti(); G.sound('small');
