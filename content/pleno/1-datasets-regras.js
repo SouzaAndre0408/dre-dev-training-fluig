@@ -95,6 +95,78 @@ function setSelectedZoomItem(item) {
 });
 
 FA.lesson({
+  id: 'p13', mod: 'p-data', min: 55, diff: 3, pre: ['p02'], title: 'Filtro no banco: da constraint ao WHERE',
+  goal: 'Transformar constraints em WHERE parametrizado para o banco devolver só o que foi pedido.',
+  explain: '<p>Filtrar no formulário, ou com um <code>if</code> depois de ler tudo, funciona na base de teste e <strong>trava quando a tabela cresce</strong>: o banco lê as linhas, a rede transporta e o servidor monta um dataset que quase todo é descartado. O filtro tem de ir <strong>junto com a consulta</strong>.</p><ol><li>Leia cada constraint.</li><li>Aceite só os campos de uma <strong>lista sua</strong>: o nome da coluna nunca vem de fora.</li><li>Monte o <code>WHERE</code> com <code>?</code> e entregue o valor pelo <code>PreparedStatement</code>.</li><li>Limite as linhas com <code>setMaxRows</code>.</li></ol><p class="callout warn">A constraint <strong>não vira SQL sozinha</strong> em dataset customizado. Se o seu código não a ler, ela é ignorada. E nunca concatene o valor no texto do SQL.</p><p>A fonte é uma API REST (Protheus, RM)? A ideia é a mesma: passe o filtro como parâmetro da chamada, em vez de baixar a lista inteira.</p>',
+  visual: D.cols([['Filtrar depois', ['SELECT sem WHERE', '200 mil linhas viajam', 'JavaScript descarta quase tudo'], 'err'], ['Filtrar no banco', ['Constraint vira WHERE', 'Só as linhas pedidas', 'setMaxRows limita o resto'], 'ok']], 'O resultado na tela é igual; o trabalho do servidor não.'),
+  example: '<p>O zoom de centro de custo abria na hora nos testes, com 40 registros. Em produção, com dezenas de milhares, cada busca demora e o dataset pesa no servidor. O formulário não mudou: só a quantidade de dados.</p>',
+  code: [{ f: 'ds_centros_custo_banco.js', p: 'datasets/', l: 'js', c: c`
+function createDataset(fields, constraints, sortFields) {
+    var ds = DatasetBuilder.newDataset();
+    ds.addColumn("CODIGO");
+    ds.addColumn("NOME");
+    ds.addColumn("ERRO");
+
+    var consulta = montarConsulta(constraints);
+    var conn = null, stmt = null, rs = null;
+    try {
+        var fonte = new javax.naming.InitialContext().lookup("java:/jdbc/BANCO_LEGADO");
+        conn = fonte.getConnection();
+        stmt = conn.prepareStatement(consulta.sql);
+        for (var i = 0; i < consulta.valores.length; i++) {
+            stmt.setString(i + 1, consulta.valores[i]);
+        }
+        stmt.setMaxRows(100);
+        rs = stmt.executeQuery();
+        while (rs.next()) {
+            ds.addRow([String(rs.getString("codigo")), String(rs.getString("nome")), ""]);
+        }
+    } catch (e) {
+        log.error("[ds_centros_custo_banco] " + e);
+        ds.addRow(["", "", "Não foi possível consultar os centros de custo."]);
+    } finally {
+        if (rs != null) rs.close();
+        if (stmt != null) stmt.close();
+        if (conn != null) conn.close();
+    }
+    return ds;
+}
+
+// SUA função: transforma as constraints em WHERE, só com campos permitidos
+function montarConsulta(constraints) {
+    var colunas = { "CODIGO": "codigo", "NOME": "nome", "FILIAL": "filial" };
+    var sql = "SELECT codigo, nome FROM centro_custo WHERE ativo = ?";
+    var valores = ["S"];
+
+    if (constraints != null) {
+        for (var i = 0; i < constraints.length; i++) {
+            var campo = String(constraints[i].fieldName);
+            var valor = String(constraints[i].initialValue);
+            if (!colunas.hasOwnProperty(campo) || valor == "") continue;
+
+            if (campo == "NOME") {
+                sql += " AND nome LIKE ?";
+                valores.push("%" + valor.replace(/%/g, "") + "%");
+            } else {
+                sql += " AND " + colunas[campo] + " = ?";
+                valores.push(valor);
+            }
+        }
+    }
+    return { sql: sql + " ORDER BY nome", valores: valores };
+}`, e: ['<code>colunas</code> é a lista do que pode ser filtrado. <code>sqlLimit</code> e campos desconhecidos ficam de fora.', 'O nome da coluna sai da sua lista; o valor vai por <code>?</code>.', '<code>setMaxRows</code> segura o volume quando não vem filtro.', 'Este exemplo trata todo filtro como “E” e igualdade. Se quem consulta usar intervalo (<code>finalValue</code>), <code>SHOULD</code> ou <code>MUST_NOT</code>, trate esses casos também.'], dep: 'Datasource JDBC autorizado e usuário somente leitura. <code>BANCO_LEGADO</code>, a tabela e as colunas são de exemplo.', res: 'O banco devolve apenas as linhas pedidas, no máximo 100.', test: 'Consulte sem filtro, com FILIAL, com parte do nome e com um texto contendo aspas simples.', err: 'Concatenar o valor no SQL; usar o <code>fieldName</code> direto como nome de coluna; ler tudo e filtrar em um <code>if</code>.' }],
+  research: '<p>TDN → “Datasets acessando banco de dados externo”. No banco, peça o plano de execução da consulta para ver se ela usa índice. A aula <a href="#/aula/p09">SOAP e banco de dados (JDBC)</a> detalha a conexão.</p>',
+  guided: ['No seu dataset, escreva no log o SQL montado e os valores (sem dados pessoais).', 'Consulte com e sem constraint e compare.', 'Sem banco no LAB? Escreva só a <code>montarConsulta</code> e confira o SQL gerado no log.'],
+  challenge: { text: 'Aceite um intervalo de datas: filtre DATA entre <code>initialValue</code> e <code>finalValue</code> sem concatenar.', hints: ['São dois <code>?</code> para a mesma coluna.', 'O que fazer se só um dos dois vier preenchido?'], solution: '<p>Acrescente <code>AND data_criacao &gt;= ?</code> quando houver valor inicial e <code>AND data_criacao &lt;= ?</code> quando houver valor final, empurrando cada valor na mesma ordem. Confirme o formato de data esperado pelo banco.</p>' },
+  quiz: [
+    { q: 'O zoom funciona no teste e fica lento em produção. O dataset lê a tabela inteira e filtra com <code>if</code>. Correção?', opts: ['Filtrar no formulário', 'Levar o filtro para o WHERE da consulta', 'Aumentar o zoom', 'Trocar o tema'], a: 1, why: 'O banco passa a devolver só o necessário.' },
+    { q: 'Qual linha é perigosa?', code: 'sql += " AND nome = \'" + valor + "\'";', opts: ['Nenhuma', 'O valor é concatenado no SQL: permite injeção', 'Falta setMaxRows', 'sql não pode ser somada'], a: 1, why: 'Use ? e setString: o valor nunca vira comando.' },
+    { q: 'O que fazer com o fieldName recebido na constraint?', opts: ['Usar direto como coluna', 'Aceitar só se estiver na sua lista de campos permitidos', 'Ignorar todas as constraints', 'Converter em maiúsculas e concatenar'], a: 1, why: 'Nome de coluna não aceita ?, então ele precisa vir de uma lista sua.' }],
+  checklist: ['Levo o filtro para o banco', 'Uso lista de campos permitidos', 'Limito a quantidade de linhas'],
+  src: ['tdn-sql', 'tdn-data', 'v-ds-tab']
+});
+
+FA.lesson({
   id: 'p03', mod: 'p-data', min: 55, diff: 2, pre: ['p02'], title: 'Configuração fora do código e dataset sincronizado',
   goal: 'Tirar parâmetros de negócio do código e saber quando sincronizar um dataset.',
   explain: '<p>Alçada, prazo e grupos mudam. Se estão escritos no código, cada mudança é uma publicação. Coloque-os em um <strong>formulário de parâmetros</strong> (ou dataset de configuração) e leia de lá, com um valor padrão seguro.</p><p>Um dataset <strong>sincronizado</strong> guarda uma cópia no Fluig, atualizada por agendamento (<code>onSync</code>), útil para dados grandes que mudam pouco. Evite quando o dado precisa ser do instante (saldo, limite).</p>' + FA.table(['', 'Sob demanda', 'Sincronizado'], [['Atualidade', 'Do momento', 'Da última sincronização'], ['Depende da origem no ar', 'Sim', 'Não'], ['Uso', 'Saldo, status', 'Cadastros, mobile/offline']]),

@@ -1,6 +1,6 @@
 # DRE.dev · Training Fluig
 
-Plataforma gratuita para estudar **TOTVS Fluig** do zero até temas avançados: 31 aulas, 3 projetos práticos, avaliações, biblioteca de códigos, caderno, favoritos e conquistas.
+Plataforma gratuita para estudar **TOTVS Fluig** do zero até temas avançados: 32 aulas, 3 projetos práticos, avaliações, biblioteca de códigos, caderno, favoritos e conquistas.
 
 ## 👉 [Abrir no navegador](https://souzaandre0408.github.io/dre-dev-training-fluig/)
 
@@ -108,7 +108,7 @@ Há dois ritmos, escolhidos no alto da aula: **Rápido** (o essencial; o resto f
 | Nível | Assuntos | Aulas | Projeto ao final |
 |---|---|---|---|
 | 🟢 **Junior** | Plataforma, base web, formulários, processos | 13 | Solicitação interna de equipamento |
-| 🔵 **Pleno** | Datasets, regras e permissões, integrações, widgets e depuração | 12 | Compras com alçada e regras |
+| 🔵 **Pleno** | Datasets, regras e permissões, integrações, widgets e depuração | 13 | Compras com alçada e regras |
 | 🌸 **Sênior** | Arquitetura, ciclo de vida e diagnóstico | 6 | Reembolso corporativo modular |
 
 A leitura é livre, mas avançar tem regra: **para concluir uma aula**, é preciso acertar 70% no quiz dela (com 3 perguntas, as 3; dá para refazer quantas vezes quiser). Vale a correção mais recente: clicar em **Refazer**, errar de novo ou desmarcar a aula pede o quiz outra vez. O quiz **não mostra a resposta certa**: quem erra relê a explicação e tenta de novo. **Para concluir aulas do Pleno e do Sênior**, é preciso ser aprovada na avaliação dos níveis anteriores. Cada nível fecha com um projeto e uma avaliação (teoria 30% e prática 70%; aprovação com nota 70 e pelo menos 70% na teoria). A prática é uma **autoavaliação** guiada, então vale pedir a alguém experiente para revisar. O nível Sênior é um exercício de maturidade técnica, não uma certificação.
