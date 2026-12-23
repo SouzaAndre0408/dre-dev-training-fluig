@@ -17,8 +17,10 @@
     for (var i = 0; i < niveis.indexOf(l.level); i++) {
       if (!(st().exams[niveis[i]] || {}).approved) return { tipo: 'nivel', nivel: FA.levels[i] };
     }
-    return P.quizPassed(l.id) ? null : { tipo: 'quiz' };
+    return P.quizValido(l.id) ? null : { tipo: 'quiz' };
   };
+  /* para CONCLUIR vale a correção mais recente, não o melhor resultado de sempre (esse serve ao XP) */
+  P.quizValido = function (id) { var q = st().quiz[id]; return !!q && (q.valido === undefined ? q.score >= P.MINIMO : q.valido === true); };
   P.challengeDone = function (id) { return !!st().challenge[id]; };
   P.projectDone = function (id) { return !!(st().projects[id] || {}).done; };
   P.exercises = function () { return Object.keys(st().quiz).length + Object.keys(st().challenge).length; };

@@ -44,10 +44,17 @@
   Q.saveLesson = function (lessonId, r) {
     var score = Math.round(r.right / r.total * 100);
     var prev = st().quiz[lessonId] || { tries: 0, best: 0 };
-    st().quiz[lessonId] = { score: score, right: r.right, total: r.total, tries: prev.tries + 1, best: Math.max(prev.best, score), date: new Date().toISOString(), answers: r.answers };
+    st().quiz[lessonId] = { score: score, right: r.right, total: r.total, tries: prev.tries + 1, best: Math.max(prev.best, score), date: new Date().toISOString(), answers: r.answers, valido: score >= 70 };
     FA.store.log('Questionário: ' + FA.byId(FA.lessons, lessonId).title + ' (' + score + '%)');
     FA.store.save();
     return score;
+  };
+
+  /* apaga a tentativa atual (Refazer ou aula reaberta): o quiz precisa ser corrigido de novo. O melhor resultado fica. */
+  Q.invalidar = function (lessonId) {
+    var q = st().quiz[lessonId];
+    if (q) { q.valido = false; q.answers = {}; }
+    delete st().drafts[lessonId];
   };
 
   Q.examQuestions = function (level) {

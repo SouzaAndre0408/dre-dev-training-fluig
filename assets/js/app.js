@@ -189,7 +189,10 @@
     },
     done: function () {
       var id = route().split('/')[1], l = FA.byId(FA.lessons, id);
-      if (st().done[id]) { delete st().done[id]; S.log('Aula reaberta: ' + l.title); S.save(); FA.render(true); return; }
+      if (st().done[id]) {
+        delete st().done[id]; FA.quizzes.invalidar(id); S.log('Aula reaberta: ' + l.title); S.save(); FA.render(true);
+        FA.toast('Aula reaberta. Para concluir de novo, refaça o quiz.'); return;
+      }
       var b = P.bloqueio(l);
       if (b) {
         if (b.tipo === 'quiz') {
@@ -234,11 +237,8 @@
     },
     'project-done': function (btn) {
       var id = btn.closest('[data-project]').getAttribute('data-project'), p = FA.byId(FA.projects, id), s = st().projects[id] || {};
-      var total = p.phases.reduce(function (a, f) { return a + f.tasks.length; }, 0);
-      var done = Object.keys(s.tasks || {}).filter(function (k) { return s.tasks[k]; }).length;
-      if (done < total || String(s.evidence || '').trim().length < 80 || String(s.reflection || '').trim().length < 80) {
-        FA.toast('Faltam ' + (total - done) + ' tarefa(s) ou o texto de evidências/decisões está curto.', 'err'); return;
-      }
+      var falta = faltaNoProjeto(p, s);
+      if (falta.ruim) { FA.toast('Faltam ' + falta.tarefas + ' tarefa(s) ou o texto de evidências/decisões está curto.', 'err'); return; }
       s.done = new Date().toISOString(); S.log('Projeto finalizado: ' + p.title); S.save(); FA.render(true); announceAchievements();
       G.celebrate('🎉 Projeto finalizado!', '<p><strong>' + E(p.title) + '</strong></p><p>Competências desenvolvidas:</p><ul class="skills">' + p.skills.map(function (k) { return '<li>✓ ' + E(k) + '</li>'; }).join('') + '</ul><p><strong>Próximo objetivo:</strong> ' + E(p.next) + '</p>');
     },
@@ -252,6 +252,7 @@
       if (missing) { FA.toast('Responda as ' + missing + ' pergunta(s) restantes da Parte 1.', 'err'); return; }
       ex.answers = {}; qs.forEach(function (q) { ex.answers[q.id] = Number(form.querySelector('[data-q="' + q.id + '"] input:checked').value); });
       Object.assign(ex, FA.quizzes.examScore(level, ex), { date: new Date().toISOString() });
+      delete st().drafts['exam.' + level];
       S.log('Avaliação ' + level + ': ' + ex.final); S.save(); FA.render(); announceAchievements(); if (ex.approved) G.confetti();
     },
     'party-replay': function (btn) { G.list.filter(function (a) { return a.id === btn.getAttribute('data-id'); }).forEach(G.achievement); },
@@ -281,6 +282,26 @@
       S.reset(); FA.render(); FA.toast('Progresso apagado. Há um botão para restaurar.');
     }
   };
+  function faltaNoProjeto(p, s) {
+    var total = p.phases.reduce(function (a, f) { return a + f.tasks.length; }, 0);
+    var feitas = Object.keys(s.tasks || {}).filter(function (k) { return s.tasks[k]; }).length;
+    return { tarefas: total - feitas, ruim: feitas < total || String(s.evidence || '').trim().length < 80 || String(s.reflection || '').trim().length < 80 };
+  }
+  /* troca o "feito ✓ / Reabrir" pelo botão de registrar, sem redesenhar (quem está digitando não perde o cursor) */
+  function voltarBotao(acaoFeita, acaoNova, texto, aviso) {
+    var b = $('[data-action="' + acaoFeita + '"]', main);
+    if (b) {
+      if (b.previousElementSibling && b.previousElementSibling.classList.contains('callout')) b.previousElementSibling.remove();
+      b.setAttribute('data-action', acaoNova); b.className = 'btn primary'; b.textContent = texto;
+    }
+    FA.toast(aviso, 'err');
+  }
+  function conferirProjeto(el) {
+    var id = el.closest('[data-project]').getAttribute('data-project'), s = st().projects[id];
+    if (!s || !s.done || !faltaNoProjeto(FA.byId(FA.projects, id), s).ruim) return;
+    delete s.done; S.save();
+    voltarBotao('project-undo', 'project-done', 'Finalizar projeto', 'Projeto reaberto: falta tarefa ou texto para finalizar.');
+  }
   function exam(level) { return st().exams[level] = st().exams[level] || { answers: {}, rubric: {}, evidence: {} }; }
   function project(el) { var id = el.closest('[data-project]').getAttribute('data-project'); var p = st().projects[id] = st().projects[id] || {}; p.tasks = p.tasks || {}; return p; }
 
@@ -298,8 +319,15 @@
   document.addEventListener('input', function (e) {
     var t = e.target, kind = t.getAttribute('data-input'), key = t.getAttribute('data-key');
     if (kind === 'note') FA.notes.update(t.closest('[data-note]').getAttribute('data-note'), t.value);
-    else if (kind === 'challenge-draft') { if (!st().challenge[key]) { st().checks['draft.' + key] = t.value; S.save(); } else { st().challenge[key].text = t.value; S.save(); } }
-    else if (kind === 'pfield') { project(t)[key] = t.value; S.save(); }
+    else if (kind === 'challenge-draft') { if (!st().challenge[key]) { st().checks['draft.' + key] = t.value; S.save(); } else {
+      st().challenge[key].text = t.value;
+      if (t.value.trim().length < 40) {
+        st().checks['draft.' + key] = t.value; delete st().challenge[key];
+        voltarBotao('challenge-undo', 'challenge-done', 'Registrar desafio feito', 'Desafio reaberto: o relato ficou com menos de 40 caracteres.');
+      }
+      S.save();
+    } }
+    else if (kind === 'pfield') { project(t)[key] = t.value; S.save(); conferirProjeto(t); }
     else if (kind === 'exam-ev') { exam(t.closest('[data-exam]').getAttribute('data-exam')).evidence[key] = t.value; S.save(); }
     else if (kind === 'pref') { st().prefs[key] = key === 'fontScale' ? Number(t.value) : t.value; S.save(); chrome(); }
     else if (kind === 'filter') {
@@ -320,7 +348,7 @@
       var q = t.closest('[data-q]').getAttribute('data-q');
       (st().drafts[dk] = st().drafts[dk] || Object.assign({}, (qid === 'exam' ? exam(dk.slice(5)).answers : (st().quiz[qid] || {}).answers)))[q] = Number(t.value); S.save();
     }
-    else if (kind === 'ptask') { project(t).tasks[key] = t.checked; S.save(); }
+    else if (kind === 'ptask') { project(t).tasks[key] = t.checked; S.save(); conferirProjeto(t); }
     else if (kind === 'exam-rub') { exam(t.closest('[data-exam]').getAttribute('data-exam')).rubric[key] = Number(t.value); S.save(); }
     else if (kind === 'import' && t.files[0]) {
       var file = t.files[0]; t.value = '';
@@ -352,12 +380,27 @@
     var r = FA.quizzes.grade(f, qs, attempts[key] >= 2);
     var pct = Math.round(r.right / r.total * 100);
     $('.quiz-result', f).textContent = r.right + ' de ' + r.total + ' (' + pct + '%)' + (pct >= 70 ? ' — muito bem!' : ' — tente de novo; na 2ª tentativa mostro a resposta.');
-    if (isExam) { exam(level).answers = r.answers; S.save(); }
-    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r); if (P.quizPassed(id)) G.sound('small'); atualizarConclusao(id); announceAchievements(); chrome(); }
+    if (isExam) { st().drafts['exam.' + level] = r.answers; S.save(); } // o diagnóstico só muda em "Gerar diagnóstico"
+    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r);
+      if (P.quizValido(id)) G.sound('small');
+      else if (st().done[id]) { delete st().done[id]; S.save(); FA.toast('Aula reaberta: esta tentativa ficou abaixo de ' + P.MINIMO + '%.', 'err'); }
+      atualizarConclusao(id); announceAchievements(); chrome(); }
   });
   document.addEventListener('reset', function (e) {
     if (!e.target.matches('form.quiz')) return;
-    var f = e.target;
+    var f = e.target, id = f.getAttribute('data-quiz');
+    if (id === 'exam') {
+      var level = f.closest('[data-exam]').getAttribute('data-exam'), ex = exam(level);
+      if (ex.approved && !confirm('Refazer a prova anula a aprovação atual deste nível até você gerar um novo diagnóstico. Continuar?')) { e.preventDefault(); return; }
+      var tinha = !!ex.date;
+      ex.answers = {}; ex.approved = false; delete ex.date; delete st().drafts['exam.' + level]; delete attempts[level];
+      S.save();
+      if (tinha) { FA.render(true); FA.toast('Prova zerada. Responda e gere o diagnóstico de novo.'); return; }
+    } else if (FA.byId(FA.lessons, id)) {
+      var reaberta = !!st().done[id];
+      delete st().done[id]; FA.quizzes.invalidar(id); S.save(); atualizarConclusao(id); chrome();
+      if (reaberta) FA.toast('Aula reaberta. Corrija o quiz para concluir de novo.');
+    }
     setTimeout(function () {
       f.querySelectorAll('input').forEach(function (i) { i.checked = false; });
       f.querySelectorAll('fieldset').forEach(function (s) { s.classList.remove('ok', 'bad'); var fb = s.querySelector('.feedback'); if (fb) fb.hidden = true; });
