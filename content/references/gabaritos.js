@@ -142,7 +142,14 @@
       { nome: 'Painel com título', teste: function (d) { return !!d.querySelector('.panel .panel-heading') && /entrega/i.test(d.querySelector('.panel-heading').textContent); } },
       { nome: 'Data e local com name e id', teste: function (d) { return !!d.querySelector('input[type="date"][id][name]') && !!d.querySelector('input:not([type="date"])[id][name], select[id][name], textarea[id][name]'); } },
       { nome: 'Rótulos ligados aos campos', teste: function (d) { var c = d.querySelectorAll('input[id], select[id], textarea[id]'); return c.length >= 2 && Array.prototype.every.call(c, function (x) { return !!d.querySelector('label[for="' + x.id + '"]'); }); } },
-      { nome: 'Mesma linha no computador, empilhado no celular', teste: function (d) { return d.querySelectorAll('.row [class*="col-md-"], .row [class*="col-sm-"]').length >= 2; } }
+      { nome: 'Campos com o estilo do Style Guide', teste: function (d) { var c = d.querySelectorAll('input, select, textarea'); return c.length >= 2 && Array.prototype.every.call(c, function (x) { return x.classList.contains('form-control'); }); } },
+      { nome: 'Mesma linha no computador, empilhado no celular', teste: function (d) {
+        return Array.prototype.some.call(d.querySelectorAll('.row'), function (linha) {
+          var cols = Array.prototype.filter.call(linha.children, function (c) { return /(^|\s)col-(md|sm)-\d+/.test(c.className) && c.querySelector('input, select, textarea'); });
+          var soma = cols.reduce(function (t, c) { return t + Number(/col-(?:md|sm)-(\d+)/.exec(c.className)[1]); }, 0);
+          return cols.length >= 2 && soma <= 12 && !/(^|\s)col-xs-(?!12)/.test(cols.map(function (c) { return c.className; }).join(' '));
+        });
+      } }
     ]
   });
   roda('j04', {
@@ -324,15 +331,36 @@
       caso('200', 'return tipoDeErro(200);', '')
     ]
   });
+  /* apelidos usados na consulta: "FROM pedido p" → p vale pedido */
+  var apelidos = function (q) {
+    var mapa = { pedido: 'pedido', cliente: 'cliente', item: 'item' };
+    q.replace(/\b(?:FROM|JOIN)\s+(pedido|cliente|item)\s+(?:AS\s+)?(?!ON\b|INNER\b|LEFT\b|JOIN\b|WHERE\b|GROUP\b)(\w+)/gi, function (_, tabela, ap) { mapa[ap.toLowerCase()] = tabela.toLowerCase(); });
+    return mapa;
+  };
+  var ligado = function (q, a, b) {
+    var mapa = apelidos(q), achou = false;
+    q.replace(/\b(\w+)\.(\w+)\s*=\s*(\w+)\.(\w+)/g, function (_, t1, c1, t2, c2) {
+      var x = mapa[t1.toLowerCase()] + '.' + c1.toLowerCase(), y = mapa[t2.toLowerCase()] + '.' + c2.toLowerCase();
+      if ((x === a.join('.') && y === b.join('.')) || (y === a.join('.') && x === b.join('.'))) achou = true;
+    });
+    return achou;
+  };
+  /* calcula a expressão do SUM com números de teste: soma errada não passa */
+  var somaCerta = function (q) {
+    var m = /\bSUM\s*\(((?:[^()]|\([^()]*\))*)\)/i.exec(q);
+    if (!m) return false;
+    var expr = m[1].replace(/\b(?:\w+\.)?quantidade\b/gi, '7').replace(/\b(?:\w+\.)?valor\b/gi, '13');
+    return /^[\d\s*+\-\/().]+$/.test(expr) && /7/.test(expr) && new Function('return (' + expr + ');')() === 91;
+  };
   roda('p09', {
     lang: 'sql', arquivo: 'consulta.sql',
     nota: 'Tabelas: pedido (numero, cliente_id, status), cliente (id, nome), item (pedido_id, quantidade, valor). A conferência olha a estrutura; o resultado você confirma no banco de teste.',
     starter: 'SELECT\n\nFROM pedido p',
     cases: [
-      { nome: 'Traz o total somado', re: /\bSUM\s*\(/i },
-      { nome: 'JOIN com cliente', re: /\bJOIN\s+cliente\b[\s\S]*?\bON\b/i },
-      { nome: 'JOIN com item', re: /\bJOIN\s+item\b[\s\S]*?\bON\b/i },
-      { nome: 'Agrupa por pedido', re: /\bGROUP\s+BY\b/i }
+      { nome: 'Soma quantidade × valor', teste: somaCerta },
+      { nome: 'Cliente ligado pela chave certa', teste: function (q) { return ligado(q, ['cliente', 'id'], ['pedido', 'cliente_id']); } },
+      { nome: 'Item ligado pela chave certa', teste: function (q) { return ligado(q, ['item', 'pedido_id'], ['pedido', 'numero']); } },
+      { nome: 'Agrupa por pedido', teste: function (q) { return /\bGROUP\s+BY\b[\s\S]*\bnumero\b/i.test(q); } }
     ]
   });
   roda('p10', {

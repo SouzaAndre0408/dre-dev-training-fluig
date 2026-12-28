@@ -29,7 +29,7 @@
     var limpo = doc ? '' : String(code).replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, ' ');
     return run.cases.map(function (c) {
       var ok = false;
-      try { ok = !!(doc ? c.teste(doc) : c.re.test(limpo)); } catch (e) {}
+      try { ok = !!(doc ? c.teste(doc) : c.teste ? c.teste(limpo) : c.re.test(limpo)); } catch (e) {}
       return { ok: ok, got: ok ? 'presente' : 'não encontrado' };
     });
   };
@@ -69,27 +69,101 @@
      O texto é digitado em um textarea transparente; atrás dele um <pre> mostra o mesmo texto colorido. */
   var TIPOS = { js: ['JS', 'JavaScript (ES5)'], html: ['<>', 'HTML'], sql: ['SQL', 'SQL'] };
   var colorir = function (code, lang) { return FA.highlight(code, lang) + '\n '; };
-  var numeros = function (code) { return code.split('\n').map(function (_, i) { return i + 1; }).join('\n'); };
-  function editor(id, arquivo, lang, code) {
+  function editor(id, arquivo, lang, code, starter) {
     return '<div class="vsc" data-lang="' + lang + '"><div class="vsc-tabs"><span class="vsc-tab"><b aria-hidden="true">' + E(TIPOS[lang][0]) + '</b>' + arquivo + '</span></div>' +
-      '<div class="vsc-body"><pre class="vsc-nums" aria-hidden="true">' + numeros(code) + '</pre><div class="vsc-area">' +
-      '<pre class="vsc-hl" aria-hidden="true">' + colorir(code, lang) + '</pre>' +
-      '<textarea id="ch" class="code-input vsc-input" aria-label="Seu código" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-input="challenge-draft" data-key="' + id + '">' + E(code) + '</textarea></div></div>' +
+      '<div class="vsc-body">' + corpoDoEditor(id, lang, code, starter) + '</div>' +
       '<div class="vsc-status" aria-hidden="true"><span class="vsc-pos">Ln 1, Col 1</span><span>Espaços: 4</span><span>UTF-8</span><span>' + TIPOS[lang][1] + '</span></div></div>';
+  }
+  /* nas aulas de JavaScript o nome da função já vem pronto: só o miolo é editável */
+  var mascarar = function (code) { return code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, function (x) { return x.replace(/[^\n]/g, ' '); }); };
+  /* o que está dentro de "function nome(...) { }"; null se a função não aparecer no texto */
+  P.miolo = function (code, nome) {
+    var limpo = mascarar(code), m = new RegExp('function\\s+' + nome + '\\s*\\([^)]*\\)\\s*\\{').exec(limpo);
+    if (!m) return null;
+    var ini = m.index + m[0].length, abertas = 1, i = ini;
+    for (; i < limpo.length; i++) {
+      if (limpo[i] === '{') abertas++;
+      else if (limpo[i] === '}' && !--abertas) break;
+    }
+    return code.slice(ini, i).replace(/^[ \t]*\n/, '').replace(/\s+$/, '');
+  };
+  /* separa o esqueleto em linhas fixas e miolos editáveis */
+  P.partes = function (starter) {
+    var partes = [], corpo = null, nome = '';
+    starter.split('\n').forEach(function (linha) {
+      var m = /^function\s+(\w+)/.exec(linha);
+      if (corpo === null && m) { nome = m[1]; partes.push({ fixa: linha }); corpo = []; }
+      else if (corpo !== null && linha === '}') { partes.push({ nome: nome, corpo: corpo.join('\n') }, { fixa: linha }); corpo = null; }
+      else if (corpo !== null) corpo.push(linha);
+      else partes.push({ fixa: linha });
+    });
+    return partes;
+  };
+  P.montar = function (partes, corpos) {
+    var i = 0;
+    return partes.map(function (p) { return p.fixa !== undefined ? p.fixa : corpos[i++]; }).join('\n');
+  };
+  function numerar(vsc) {
+    var n = 0;
+    vsc.querySelectorAll('.vsc-linha').forEach(function (bloco) {
+      var t = bloco.querySelector('textarea'), qtd = t ? t.value.split('\n').length : 1;
+      bloco.querySelector('.vsc-nums').textContent = Array.apply(null, Array(qtd)).map(function () { return ++n; }).join('\n');
+    });
+  }
+  function area(lang, texto, atributos) {
+    return '<div class="vsc-linha"><pre class="vsc-nums" aria-hidden="true"></pre><div class="vsc-area">' +
+      '<pre class="vsc-hl" aria-hidden="true">' + (atributos ? colorir(texto, lang) : FA.highlight(texto || ' ', lang)) + '</pre>' +
+      (atributos ? '<textarea class="code-input vsc-input" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" ' + atributos + '>' + E(texto) + '</textarea>' : '') + '</div></div>';
+  }
+  function corpoDoEditor(id, lang, code, starter) {
+    if (lang !== 'js') return area(lang, code, 'id="ch" aria-label="Seu código" data-input="challenge-draft" data-key="' + id + '"');
+    var partes = P.partes(starter), corpos = [];
+    var html = partes.map(function (p) {
+      if (p.fixa !== undefined) return area(lang, p.fixa).replace('vsc-linha', 'vsc-linha fixa');
+      var salvo = P.miolo(code, p.nome), texto = salvo === null || !salvo.trim() ? p.corpo : salvo;
+      corpos.push(texto);
+      return area(lang, texto, 'aria-label="Lógica da função ' + p.nome + '" data-parte="' + p.nome + '" placeholder="    // escreva a lógica aqui"');
+    }).join('');
+    return html + '<textarea id="ch" hidden data-input="challenge-draft" data-key="' + id + '">' + E(P.montar(partes, corpos)) + '</textarea>';
+  }
+  /* junta os miolos no campo escondido, que é o que o app salva e confere */
+  function sincronizar(vsc) {
+    var ch = vsc.querySelector('#ch[hidden]');
+    if (!ch) return;
+    var partes = P.partes(FA.gabaritos[ch.getAttribute('data-key')].run.starter);
+    ch.value = P.montar(partes, Array.prototype.map.call(vsc.querySelectorAll('textarea[data-parte]'), function (t) { return t.value; }));
+    ch.dispatchEvent(new Event('input', { bubbles: true }));
   }
   function posicao(t) {
     var antes = t.value.slice(0, t.selectionStart).split('\n');
-    t.closest('.vsc').querySelector('.vsc-pos').textContent = 'Ln ' + antes.length + ', Col ' + (antes[antes.length - 1].length + 1);
+    var acima = 0;
+    Array.prototype.some.call(t.closest('.vsc').querySelectorAll('.vsc-linha'), function (b) {
+      if (b.contains(t)) return true;
+      var x = b.querySelector('textarea'); acima += x ? x.value.split('\n').length : 1; return false;
+    });
+    t.closest('.vsc').querySelector('.vsc-pos').textContent = 'Ln ' + (acima + antes.length) + ', Col ' + (antes[antes.length - 1].length + 1);
   }
   var doEditor = function (e) { return e.target.classList && e.target.classList.contains('vsc-input'); };
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('input', function (e) {
       if (!doEditor(e)) return;
       var t = e.target, box = t.closest('.vsc');
-      box.querySelector('.vsc-hl').innerHTML = colorir(t.value, box.getAttribute('data-lang'));
-      box.querySelector('.vsc-nums').textContent = numeros(t.value);
+      t.parentNode.querySelector('.vsc-hl').innerHTML = colorir(t.value, box.getAttribute('data-lang'));
+      numerar(box);
       posicao(t);
+      if (t.hasAttribute('data-parte')) sincronizar(box);
     });
+    /* colou a função inteira? fica só o miolo, porque o nome já está escrito */
+    document.addEventListener('paste', function (e) {
+      if (!doEditor(e) || !e.target.hasAttribute('data-parte') || !e.clipboardData) return;
+      var miolo = P.miolo(e.clipboardData.getData('text').replace(/\r/g, ''), e.target.getAttribute('data-parte'));
+      if (miolo === null) return;
+      e.preventDefault();
+      e.target.value = miolo;
+      e.target.dispatchEvent(new Event('input', { bubbles: true }));
+      FA.toast('Colado só o conteúdo da função: o nome já está escrito.');
+    });
+    P.numerarTudo = function () { document.querySelectorAll('.vsc').forEach(numerar); };
     ['keyup', 'click', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (doEditor(e)) posicao(e.target); }); });
     /* o textarea acompanha o tamanho do texto; quem rola é a caixa de fora */
     document.addEventListener('scroll', function (e) { if (doEditor(e)) e.target.scrollTop = e.target.scrollLeft = 0; }, true);
@@ -157,7 +231,7 @@
       ch.hints.map(function (h, k) { return '<details data-help="' + id + '"><summary>Dica ' + (k + 1) + '</summary><p>' + h + '</p></details>'; }).join('') + '</div>';
 
     if (g.run) {
-      return topo + bloco(1, 'Seu código', '<p class="nota">' + E(g.run.nota) + '</p>' + editor(id, g.run.arquivo, g.lang, escrito || g.run.starter) +
+      return topo + bloco(1, 'Seu código', '<p class="nota">' + E(g.run.nota) + (g.lang === 'js' ? ' <strong>O nome da função já está escrito: digite só a lógica.</strong>' : '') + '</p>' + editor(id, g.run.arquivo, g.lang, escrito || g.run.starter, g.run.starter) +
         '<div class="lab-actions"><button type="button" class="btn primary" data-action="ch-run">▶ Conferir meu código</button></div>' +
         '<small class="hint">Tab recua a linha; Shift+Tab sai do campo; Ctrl+Enter confere. Não cole código de cliente nem dados reais. A conferência é uma simulação.</small>') +
         '<div class="apos">' + P.depois(l, s) + '</div></div>';

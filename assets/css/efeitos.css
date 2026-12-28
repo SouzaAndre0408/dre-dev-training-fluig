@@ -320,3 +320,14 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .vsc .vsc-hl .t-api { color: #4ec9b0; }
 .vsc-status { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1.1rem; padding: .2rem .8rem; background: #007acc; color: #fff; font-size: .75rem; }
 .vsc-status .vsc-pos { margin-right: auto; }
+/* linhas fixas (nome da função) e miolo editável */
+.vsc-body { flex-direction: column; }
+.vsc-linha { display: flex; flex: none; min-width: 100%; width: max-content; }
+.vsc .vsc-linha .vsc-nums { min-height: 0; padding-block: 0; }
+.vsc .vsc-linha .vsc-hl, .vsc .vsc-linha textarea.vsc-input { padding-block: 0; }
+.vsc .vsc-linha .vsc-area { min-height: 0; }
+.vsc .vsc-linha:first-child { padding-top: .6rem; }
+.vsc .vsc-linha.fixa { opacity: .75; user-select: none; }
+.vsc-linha:not(.fixa) .vsc-area { min-height: 4.6em; background: rgb(255 255 255 / .05); box-shadow: inset 2px 0 0 #007acc; }
+.vsc textarea.vsc-input::placeholder { color: #7a7a7a; }
+.vsc-linha:only-child { flex: 1 0 auto; }

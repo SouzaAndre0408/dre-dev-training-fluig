@@ -110,6 +110,7 @@
       }).join('') + '</ul>' + (res.length ? '' : '<p class="empty">Tente outra palavra, ou o nome de um método, como setEnabled.</p>');
     } else if (Object.prototype.hasOwnProperty.call(FA.pages, name)) html = FA.pages[name](arg);
     main.innerHTML = html || '<header class="page-head"><h1>Página não encontrada</h1></header><a class="btn" href="#/">Voltar ao Dashboard</a>';
+    if (FA.pratica.numerarTudo) FA.pratica.numerarTudo();
     chrome();
     var doNivel = name === 'aula' ? FA.byId(FA.modules, (FA.byId(FA.lessons, arg) || {}).mod) : null;
     var nivel = name === 'nivel' || name === 'avaliacao' ? arg : doNivel && doNivel.level;

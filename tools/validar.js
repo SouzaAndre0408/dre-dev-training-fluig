@@ -60,6 +60,17 @@ for (const l of FA.lessons) {
   if (rodar(g.run.starter).every(r => r.ok)) P.push(l.id + ': o ponto de partida já passa em tudo');
   if (g.run.server && (FA.pratica.usaES6(g.run.starter) || FA.pratica.usaES6(g.model))) P.push(l.id + ': ES6 em código de servidor');
 }
+// a soma errada e a ligação trocada precisam reprovar; o nome travado tem de sobreviver à separação
+const sql = FA.gabaritos.p09;
+for (const ruim of [sql.model.replace('i.quantidade * i.valor', 'i.quantidade + i.valor'), sql.model.replace('c.id = p.cliente_id', 'c.id = p.numero')])
+  if (FA.pratica.avaliarEstrutura(ruim, sql.run).every(r => r.ok)) P.push('p09: consulta errada está passando');
+for (const [id, g] of Object.entries(FA.gabaritos)) {
+  if (!g.run || g.lang !== 'js') continue;
+  const partes = FA.pratica.partes(g.run.starter);
+  const corpos = partes.filter(p => p.nome).map(p => FA.pratica.miolo(g.model, p.nome));
+  if (!corpos.length || corpos.some(c => c === null)) { P.push(id + ': modelo não tem a função do esqueleto'); continue; }
+  FA.pratica.avaliar({ code: FA.pratica.montar(partes, corpos), setup: g.run.setup, cases: g.run.cases }).forEach((r, i) => { if (!r.ok) P.push(id + ' só com o miolo do modelo falha no caso ' + (i + 1) + ': ' + r.got); });
+}
 // espaço não separável do toLocaleString não pode contar como erro
 if (!FA.pratica.avaliar({ code: '', setup: '', cases: [{ run: 'return "R$\\u00a05,50";', expect: 'R$ 5,50' }] })[0].ok) P.push('pratica: espaço não separável reprovando resposta certa');
 for (const id of Object.keys(FA.gabaritos)) if (!FA.byId(FA.lessons, id)) P.push('gabarito sem aula: ' + id);
