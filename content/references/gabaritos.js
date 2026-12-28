@@ -172,7 +172,7 @@
   };
   roda('j06', {
     arquivo: 'displayFields.js', server: true,
-    nota: 'Escreva o displayFields. O aviso pode ser um elemento com id (setVisibleById) ou incluído pelo customHTML.',
+    nota: 'Escreva o displayFields. O aviso pode ser um elemento com id (setVisibleById) ou incluído pelo customHTML. Nos modos ADD e MOD o aviso não aparece.',
     starter: 'function displayFields(form, customHTML) {\n\n}',
     setup: formMock,
     cases: [caso('Modo VIEW', modoCaso('VIEW'), 'aparece'), caso('Modo ADD', modoCaso('ADD'), 'não aparece'), caso('Modo MOD', modoCaso('MOD'), 'não aparece')]
@@ -194,7 +194,7 @@
   var tentar = 'function tentar(v) { try { validateForm(novoForm(v)); return "envia"; } catch (e) { if (e instanceof Error) throw e; return "bloqueia"; } }';
   roda('j08', {
     arquivo: 'validateForm.js', server: true,
-    nota: 'Escreva o validateForm com os campos urgencia e dataDesejada. Na simulação, hoje é 2026-05-10.',
+    nota: 'Escreva o validateForm com os campos urgencia e dataDesejada. Na simulação, hoje é 2026-05-10. A data de hoje é aceita; com urgência baixa, a data não é obrigatória.',
     starter: 'function validateForm(form) {\n\n}',
     setup: hoje + formMock + tentar,
     cases: [
@@ -245,7 +245,7 @@
   });
   roda('p01', {
     arquivo: 'ds_prazos.js', server: true,
-    nota: 'Crie o createDataset com as colunas URGENCIA e DIAS e uma linha para cada urgência.',
+    nota: 'Crie o createDataset com as colunas URGENCIA e DIAS e uma linha para cada urgência. São três linhas: baixa, média e alta.',
     starter: 'function createDataset(fields, constraints, sortFields) {\n    var dataset = DatasetBuilder.newDataset();\n\n    return dataset;\n}',
     setup: dsMock,
     cases: [
@@ -267,7 +267,7 @@
   var consulta = function (filtro) { return 'var q = montarConsulta([' + filtro + ']); var n = (q.sql.match(/\\?/g) || []).length; return n + " ? e " + q.valores.length + " valor(es)" + (q.sql.indexOf("2026") >= 0 ? ", valor dentro do SQL" : "");'; };
   roda('p13', {
     arquivo: 'montarConsulta.js', server: true,
-    nota: 'Escreva montarConsulta(constraints), que devolve { sql: "...", valores: [...] }. O filtro de datas chega com fieldName DATA.',
+    nota: 'Escreva montarConsulta(constraints), que devolve { sql: "...", valores: [...] }. O filtro de datas chega com fieldName DATA. Use um ? para cada data preenchida: sem filtro, nenhum; só a inicial, um; as duas, dois.',
     starter: 'function montarConsulta(constraints) {\n    var sql = "SELECT codigo, nome FROM centro_custo WHERE 1 = 1";\n    var valores = [];\n\n    return { sql: sql, valores: valores };\n}',
     model: 'function montarConsulta(constraints) {\n    var sql = "SELECT codigo, nome FROM centro_custo WHERE 1 = 1";\n    var valores = [];\n\n    for (var i = 0; constraints != null && i < constraints.length; i++) {\n        var c = constraints[i];\n        if (c.fieldName != "DATA") continue;\n        if (c.initialValue) {\n            sql += " AND data_criacao >= ?";\n            valores.push(String(c.initialValue));\n        }\n        if (c.finalValue) {\n            sql += " AND data_criacao <= ?";\n            valores.push(String(c.finalValue));\n        }\n    }\n    return { sql: sql, valores: valores };\n}',
     setup: '',
@@ -280,7 +280,7 @@
   var param = function (linhas) { return 'linhasParam = ' + linhas + '; var v = lerPrazoMaximo(); '; };
   roda('p03', {
     arquivo: 'parametro.js', server: true,
-    nota: 'Escreva lerPrazoMaximo(), que lê o parâmetro PRAZO_MAX_DIAS (coluna valor) e devolve um número.',
+    nota: 'Escreva lerPrazoMaximo(), que lê o parâmetro PRAZO_MAX_DIAS (coluna valor) e devolve um número. Se o parâmetro não existir ou não for número, devolva um padrão maior que zero, à sua escolha.',
     starter: 'function lerPrazoMaximo() {\n\n}',
     model: 'function lerPrazoMaximo() {\n    var filtro = DatasetFactory.createConstraint("chave", "PRAZO_MAX_DIAS", "PRAZO_MAX_DIAS", ConstraintType.MUST);\n    var ds = DatasetFactory.getDataset("DS_DO_FORM_PARAMETROS", null, [filtro], null);\n    var valor = ds.rowsCount > 0 ? parseInt(ds.getValue(0, "valor"), 10) : NaN;\n\n    return isNaN(valor) ? 30 : valor; // 30: o padrão que você justificar\n}',
     setup: dsMock + 'var linhasParam = []; var DatasetFactory = { createConstraint: function () { return {}; }, getDataset: function () { return tabela(["valor"], linhasParam); } };',
