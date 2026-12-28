@@ -1,9 +1,9 @@
-/* Prática: entrega do desafio com solução liberada depois, e exercícios que rodam na tela (simulação). */
+/* Prática: desafio com conferência automática do código e solução liberada depois. */
 (function () {
   var E = FA.esc;
-  var P = FA.pratica = {};
+  var P = FA.pratica = { ultimo: {} };
 
-  /* roda UM caso. Fica isolada porque o texto dela vai para o Web Worker (e o validar.js a usa também). */
+  /* roda os casos em JavaScript. Fica isolada porque o texto dela vai para o Web Worker (e o validar.js a usa também). */
   P.avaliar = function (dados) {
     var saida = [];
     var prelude = 'var __g = __globais || {};' +
@@ -13,7 +13,7 @@
     var texto = function (v) { return v === undefined ? 'undefined' : typeof v === 'string' ? v.replace(/[\u00a0\u202f]/g, ' ') : JSON.stringify(v); };
     dados.cases.forEach(function (c) {
       try {
-        var fn = new Function('__globais', prelude + '\n' + dados.setup + '\n' + dados.code + '\n;' + c.run);
+        var fn = new Function('__globais', prelude + '\n' + (dados.setup || '') + '\n' + dados.code + '\n;' + c.run);
         var r = fn(c.global);
         var ok = typeof c.expect === 'boolean' ? r === c.expect : texto(r) === String(c.expect);
         saida.push({ ok: ok, got: texto(r) });
@@ -22,6 +22,16 @@
       }
     });
     return saida;
+  };
+  /* SQL e HTML não são executados: a conferência olha a estrutura */
+  P.avaliarEstrutura = function (code, run) {
+    var doc = run.lang === 'html' ? new DOMParser().parseFromString(code, 'text/html') : null;
+    var limpo = doc ? '' : String(code).replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, ' ');
+    return run.cases.map(function (c) {
+      var ok = false;
+      try { ok = !!(doc ? c.teste(doc) : c.re.test(limpo)); } catch (e) {}
+      return { ok: ok, got: ok ? 'presente' : 'não encontrado' };
+    });
   };
   /* Fluig anterior ao 2.0 não aceita ES6 em evento e dataset */
   P.usaES6 = function (code) {
@@ -43,20 +53,29 @@
     relogio = setTimeout(function () { acabar({ erro: 'O código demorou demais. Confira se há um laço que nunca termina.' }); }, 2500);
     w.postMessage(dados);
   }
-
-  var mostra = function (v) { return v === '' ? '(vazio)' : String(v); };
+  P.executar = function (id, code, fim) {
+    var r = FA.gabaritos[id].run;
+    var entregar = function (res) {
+      if (res.casos) res.passou = res.casos.every(function (c) { return c.ok; });
+      res.es6 = r.server && P.usaES6(code);
+      res.intl = r.server && /\.toLocaleString\s*\(|\bIntl\./.test(code);
+      P.ultimo[id] = res; fim(res);
+    };
+    if (r.lang === 'html' || r.lang === 'sql') entregar({ casos: P.avaliarEstrutura(code, r) });
+    else rodar({ code: code, setup: r.setup, cases: r.cases.map(function (c) { return { run: c.run, expect: c.expect, global: c.global }; }) }, entregar);
+  };
 
   /* ---------- editor com cara de VS Code ----------
      O texto é digitado em um textarea transparente; atrás dele um <pre> mostra o mesmo texto colorido. */
-  var ARQUIVOS = { j04: 'util-numero.js', j07: 'enableFields.js', j08: 'validateForm.js', j12: 'beforeTaskSave.js', p01: 'ds_prazos.js' };
-  var colorir = function (code) { return FA.highlight(code, 'js') + '\n '; };
+  var TIPOS = { js: ['JS', 'JavaScript (ES5)'], html: ['<>', 'HTML'], sql: ['SQL', 'SQL'] };
+  var colorir = function (code, lang) { return FA.highlight(code, lang) + '\n '; };
   var numeros = function (code) { return code.split('\n').map(function (_, i) { return i + 1; }).join('\n'); };
-  function editor(id, arquivo, code) {
-    return '<div class="vsc"><div class="vsc-tabs"><span class="vsc-tab"><b aria-hidden="true">JS</b>' + arquivo + '</span></div>' +
+  function editor(id, arquivo, lang, code) {
+    return '<div class="vsc" data-lang="' + lang + '"><div class="vsc-tabs"><span class="vsc-tab"><b aria-hidden="true">' + E(TIPOS[lang][0]) + '</b>' + arquivo + '</span></div>' +
       '<div class="vsc-body"><pre class="vsc-nums" aria-hidden="true">' + numeros(code) + '</pre><div class="vsc-area">' +
-      '<pre class="vsc-hl" aria-hidden="true">' + colorir(code) + '</pre>' +
-      '<textarea id="lab" class="code-input vsc-input" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-input="run-code" data-key="' + id + '">' + E(code) + '</textarea></div></div>' +
-      '<div class="vsc-status" aria-hidden="true"><span class="vsc-pos">Ln 1, Col 1</span><span>Espaços: 4</span><span>UTF-8</span><span>JavaScript (ES5)</span></div></div>';
+      '<pre class="vsc-hl" aria-hidden="true">' + colorir(code, lang) + '</pre>' +
+      '<textarea id="ch" class="code-input vsc-input" aria-label="Seu código" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-input="challenge-draft" data-key="' + id + '">' + E(code) + '</textarea></div></div>' +
+      '<div class="vsc-status" aria-hidden="true"><span class="vsc-pos">Ln 1, Col 1</span><span>Espaços: 4</span><span>UTF-8</span><span>' + TIPOS[lang][1] + '</span></div></div>';
   }
   function posicao(t) {
     var antes = t.value.slice(0, t.selectionStart).split('\n');
@@ -67,7 +86,7 @@
     document.addEventListener('input', function (e) {
       if (!doEditor(e)) return;
       var t = e.target, box = t.closest('.vsc');
-      box.querySelector('.vsc-hl').innerHTML = colorir(t.value);
+      box.querySelector('.vsc-hl').innerHTML = colorir(t.value, box.getAttribute('data-lang'));
       box.querySelector('.vsc-nums').textContent = numeros(t.value);
       posicao(t);
     });
@@ -78,7 +97,7 @@
       if (!doEditor(e) || e.key !== 'Enter' || e.altKey || e.shiftKey) return;
       var t = e.target;
       e.preventDefault();
-      if (e.ctrlKey || e.metaKey) { t.closest('.lab').querySelector('[data-action="lab-run"]').click(); return; }
+      if (e.ctrlKey || e.metaKey) { t.closest('.desafio').querySelector('[data-action="ch-run"]').click(); return; }
       var linha = t.value.slice(0, t.selectionStart).split('\n').pop();
       var recuo = /^ */.exec(linha)[0] + (/[{[(]\s*$/.test(linha) ? '    ' : '');
       t.setRangeText('\n' + recuo, t.selectionStart, t.selectionEnd, 'end');
@@ -86,82 +105,75 @@
     });
   }
 
-  var lista = function (casos) {
-    return '<ul class="lab-casos">' + casos.map(function (c) {
-      return '<li><strong>' + E(c.nome) + '</strong><span>esperado: <code>' + E(mostra(c.expect)) + '</code></span><span class="obtido"></span></li>';
-    }).join('') + '</ul><p class="lab-status" role="status"></p>';
-  };
-  /* na entrega o código é livre: alguns exercícios conferem o conteúdo, não o texto exato */
-  P.casosDaEntrega = function (id) { var r = FA.gabaritos[id].run; return r.entrega || r.cases; };
-  function conferir(l) {
-    return '<div class="conferir"><button type="button" class="btn" data-action="ch-run">▶ Conferir meu código</button>' +
-      '<small class="hint">Cole a função completa. A conferência é uma simulação; teste também no LAB.</small>' + lista(P.casosDaEntrega(l.id)) + '</div>';
-  }
-
-  /* ---------- exercício na tela ---------- */
-  P.laboratorio = function (l, s) {
-    var g = FA.gabaritos[l.id], r = g && g.run;
-    if (!r) return '';
-    var key = 'run.' + l.id, code = s.checks[key] !== undefined ? s.checks[key] : r.starter;
-    return '<div class="lab"><p>' + r.intro + '</p>' +
-      '<div class="lab-grid"><div><label for="lab">Seu código</label>' + editor(l.id, ARQUIVOS[l.id] || 'exercicio.js', code) +
-      '<div class="lab-actions"><button type="button" class="btn primary" data-action="lab-run">▶ Executar</button> <button type="button" class="btn" data-action="lab-reset">Recomeçar</button></div>' +
-      '<small class="hint">Tab recua a linha; Shift+Tab sai do campo; Ctrl+Enter executa. Não cole código de cliente nem dados reais: o texto é salvo no seu progresso.</small></div>' +
-      '<div><p class="lab-titulo">Resultado esperado</p>' + lista(r.cases) + '</div></div>' +
-      '<p class="hint">Isto é uma <strong>simulação</strong> no navegador, não é o Fluig. Passar aqui não dispensa testar no LAB.</p></div>';
-  };
-
-  P.executar = function (l, box, code, casos) {
-    var r = FA.gabaritos[l.id].run;
-    var status = box.querySelector('.lab-status'), itens = box.querySelectorAll('.lab-casos li');
-    status.textContent = 'Executando…';
-    rodar({ code: code, setup: r.setup, cases: casos }, function (res) {
-      if (!box.isConnected) return;
-      itens.forEach(function (li, i) {
-        var c = res.casos && res.casos[i];
-        li.className = c ? (c.ok ? 'ok' : 'bad') : '';
-        li.querySelector('.obtido').innerHTML = c ? (c.ok ? '✓ obtido: ' : '✗ obtido: ') + '<code>' + E(mostra(c.got)) + '</code>' : '';
-      });
-      if (res.erro) { status.textContent = res.erro; return; }
-      var certos = res.casos.filter(function (c) { return c.ok; }).length;
-      var msg = certos === res.casos.length ? 'Todos os ' + certos + ' casos passaram. Agora teste no LAB.' : certos + ' de ' + res.casos.length + ' casos passaram.';
-      if (r.server && P.usaES6(code)) msg += ' Atenção: há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.';
-      if (r.server && /\.toLocaleString\s*\(|\bIntl\./.test(code)) msg += ' Atenção: toLocaleString com “pt-BR” funciona no navegador, mas no servidor do Fluig (Rhino) pode não formatar. Em evento ou dataset, monte o texto como no modelo.';
-      status.textContent = msg;
-      if (certos === res.casos.length) FA.game.sound('small');
-    });
-  };
-
-  /* ---------- desafio: testar, entregar e só então ver a solução ---------- */
+  /* ---------- desafio ---------- */
   P.liberada = function (id, s) { return !!(s.challenge[id] || s.checks['seen.' + id] || s.checks['peek.' + id]); };
-
-  function solucao(l, g) {
+  var mostra = function (v) { return v === '' ? '(vazio)' : v === undefined ? 'presente' : String(v); };
+  function bloco(passo, titulo, corpo, classe) {
+    return '<section class="bloco' + (classe ? ' ' + classe : '') + '"><h3><span class="passo">' + passo + '</span>' + titulo + '</h3>' + corpo + '</section>';
+  }
+  function casos(run, res) {
+    return '<ul class="lab-casos">' + run.cases.map(function (c, i) {
+      var r = res && res.casos && res.casos[i];
+      return '<li class="' + (r ? (r.ok ? 'ok' : 'bad') : '') + '"><strong>' + E(c.nome) + '</strong><span>esperado: <code>' + E(mostra(c.expect)) + '</code></span>' +
+        (r ? '<span>' + (r.ok ? '✓' : '✗') + ' obtido: <code>' + E(r.got === '' ? '(vazio)' : r.got) + '</code></span>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function mensagem(res, saved) {
+    if (!res) return saved ? '✓ Desafio registrado. Pode conferir de novo quando quiser.' : 'Ainda não conferido.';
+    if (res.erro) return res.erro;
+    var certos = res.casos.filter(function (c) { return c.ok; }).length;
+    var msg = res.passou ? 'Passou nos ' + certos + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
+      : certos + ' de ' + res.casos.length + ' casos passaram. Ajuste o código e confira de novo.';
+    if (res.es6) msg += ' Atenção: há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.';
+    if (res.intl) msg += ' Atenção: Intl e toLocaleString funcionam no navegador, mas no servidor do Fluig (Rhino) podem não formatar.';
+    return msg;
+  }
+  /* aviso antes de mostrar a solução sem ter acertado */
+  function espiar() {
+    return '<div class="espiar"><button type="button" class="btn" data-action="peek-ask">Ver a solução</button>' +
+      '<div class="aviso" hidden><p><strong>Tem certeza?</strong> Se abrir agora, o desafio conta como feito com ajuda e rende menos XP.</p>' +
+      '<div class="lab-actions"><button type="button" class="btn primary" data-action="challenge-peek">Mostrar a solução</button><button type="button" class="btn" data-action="peek-cancel">Continuar tentando</button></div></div></div>';
+  }
+  function solucao(l, g, passo) {
     var texto = l.challenge.solution;
     if (g.model) texto = texto.replace(/<div class="code">[\s\S]*?<\/pre><\/div>/g, ''); // o modelo formatado substitui o resumido
-    return '<div class="solucao"><h3>Solução esperada</h3>' + texto +
-      (g.model ? FA.codeBlock(g.model, g.lang, 'modelo') : '') +
+    return bloco(passo, 'Como poderia ter ficado', texto +
+      (g.model ? FA.codeBlock(g.model, g.lang, (g.run && g.run.arquivo) || 'modelo') : '') +
       (g.names.length ? '<h4>Nomes e funções recomendados</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p></div>';
+      '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>', 'solucao');
   }
+  /* conferência e solução: redesenhadas sozinhas, sem mexer no editor de quem está digitando */
+  P.depois = function (l, s) {
+    var id = l.id, g = FA.gabaritos[id], res = P.ultimo[id], saved = s.challenge[id], livre = P.liberada(id, s);
+    var falhou = !!s.checks['fail.' + id] || !!(res && !res.passou);
+    return bloco(2, 'Conferência', '<p class="lab-status' + (res && res.passou ? ' ok' : '') + '" role="status">' + E(mensagem(res, saved)) + '</p>' + casos(g.run, res) +
+      (!livre && falhou ? espiar() : '')) + (livre ? solucao(l, g, 3) : '');
+  };
 
   P.desafio = function (l, s) {
     var id = l.id, ch = l.challenge, g = FA.gabaritos[id], saved = s.challenge[id], livre = P.liberada(id, s);
-    var texto = (saved && saved.text) || s.checks['draft.' + id] || '';
+    var escrito = (saved && saved.text) || s.checks['draft.' + id] || s.checks['run.' + id] || '';
+    var topo = '<div class="desafio"><p class="enunciado">' + ch.text + '</p><div class="dicas">' +
+      ch.hints.map(function (h, k) { return '<details data-help="' + id + '"><summary>Dica ' + (k + 1) + '</summary><p>' + h + '</p></details>'; }).join('') + '</div>';
+
+    if (g.run) {
+      return topo + bloco(1, 'Seu código', '<p class="nota">' + E(g.run.nota) + '</p>' + editor(id, g.run.arquivo, g.lang, escrito || g.run.starter) +
+        '<div class="lab-actions"><button type="button" class="btn primary" data-action="ch-run">▶ Conferir meu código</button></div>' +
+        '<small class="hint">Tab recua a linha; Shift+Tab sai do campo; Ctrl+Enter confere. Não cole código de cliente nem dados reais. A conferência é uma simulação.</small>') +
+        '<div class="apos">' + P.depois(l, s) + '</div></div>';
+    }
+
     var testes = g.tests.map(function (t, k) {
       var key = 'test.' + id + '.' + k;
       return '<li><label><input type="checkbox" data-input="check" data-key="' + key + '"' + (s.checks[key] ? ' checked' : '') + '><span>' + t + '</span></label></li>';
     }).join('');
-    return '<p>' + ch.text + '</p>' +
-      ch.hints.map(function (h, k) { return '<details data-help="' + id + '"><summary>Dica ' + (k + 1) + '</summary><p>' + h + '</p></details>'; }).join('') +
-      '<h3>Como saber se deu certo</h3><p class="hint">Teste um por um e marque o que passou.</p><ul class="checks testes">' + testes + '</ul>' +
-      '<div class="entrega' + (livre ? ' com-solucao' : '') + '"><div>' +
-      '<label for="ch">Sua entrega: cole o código ou descreva o que configurou e o que aconteceu</label>' +
-      '<textarea id="ch" class="code-input" rows="10" spellcheck="false" data-input="challenge-draft" data-key="' + id + '">' + E(texto) + '</textarea>' +
-      '<small class="hint">Sem senhas, dados reais ou código de cliente.</small>' + (g.run ? conferir(l) : '') + '</div>' +
-      (livre ? solucao(l, g) : '') + '</div>' +
-      (saved ? '<p class="callout ok">✓ Desafio registrado' + (saved.noHelp ? ' sem ajuda' : '') + '</p><button type="button" class="btn" data-action="challenge-undo">Reabrir</button>'
-        : '<div class="lab-actions"><button type="button" class="btn primary" data-action="challenge-done">' + (livre ? 'Registrar desafio feito' : 'Entregar e ver a solução') + '</button>' +
-          (livre ? '' : ' <button type="button" class="btn" data-action="challenge-peek">Travei, quero ver</button>') + '</div>' +
-          '<small class="hint">' + (livre ? 'Mínimo de 40 caracteres e todos os testes marcados.' : 'A solução abre quando você marcar todos os testes e escrever ao menos 40 caracteres.') + '</small>');
+    return topo + bloco(1, 'Como saber se deu certo', '<p class="nota">Aqui não há código para conferir sozinho. Teste no ambiente e marque o que passou.</p><ul class="checks testes">' + testes + '</ul>') +
+      bloco(2, 'Sua entrega', '<label for="ch">Descreva o que você configurou e o que aconteceu</label>' +
+        '<textarea id="ch" rows="6" data-input="challenge-draft" data-key="' + id + '">' + E(escrito) + '</textarea>' +
+        '<small class="hint">Sem senhas ou dados reais.</small>' +
+        (saved ? '<p class="callout ok">✓ Desafio registrado' + (saved.noHelp ? ' sem ajuda' : '') + '</p><div class="lab-actions"><button type="button" class="btn" data-action="challenge-undo">Reabrir</button></div>'
+          : '<div class="lab-actions"><button type="button" class="btn primary" data-action="challenge-done">' + (livre ? 'Registrar desafio feito' : 'Entregar e ver a solução') + '</button></div>' +
+            (livre ? '' : '<small class="hint">Marque todos os testes e escreva ao menos 40 caracteres.</small>' + espiar()))) +
+      (livre ? solucao(l, g, 3) : '') + '</div>';
   };
 })();

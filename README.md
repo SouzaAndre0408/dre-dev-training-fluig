@@ -89,18 +89,18 @@ O `ABRIR-TRAINING.cmd` liga um pequeno servidor que atende apenas o seu computad
 3. **Código comentado:** leia as observações antes de copiar. Repare onde o arquivo fica e quem o chama.
 4. **Exercício guiado no LAB:** faça no seu ambiente, digitando o código.
 5. **Fixação:** responda o questionário (é preciso 70% ou mais para concluir a aula).
-6. **Desafio individual:** faça, confira em **Como saber se deu certo** e entregue (cole o código ou descreva). Só então a **solução esperada** aparece ao lado. Nas aulas com editor, **Conferir meu código** testa o que você colou.
+6. **Desafio individual:** nas aulas de código, escreva no editor e clique em **Conferir meu código**. Se passar, o desafio é registrado e aparece **Como poderia ter ficado**; se não passar, dá para ajustar ou pedir a solução (conta como com ajuda). Nas aulas de configuração, teste no ambiente, marque os itens e descreva o que fez.
 7. **Aprofundar:** situação real, erros comuns e links.
 8. **Concluir aula:** só quando conseguir explicar o que fez.
 
 Há dois ritmos, escolhidos no alto da aula: **Rápido** (o essencial; o resto fica em Aprofundar) e **Completo** (todas as seções). Os tempos mostrados são estimativas.
 
-### Pratique na tela
-As aulas de JavaScript essencial, eventos de formulário, validações, eventos de processo e dataset customizado têm um editor: escreva o código, clique em **Executar** e compare o obtido com o esperado. É uma **simulação** no navegador; passar nela não dispensa testar no Fluig.
+### Conferência automática
+As aulas com código (HTML, JavaScript e SQL) têm um editor com conferência. É uma **simulação** no navegador (em HTML e SQL, confere só a estrutura); passar nela não dispensa testar no Fluig.
 
 ### Uma rotina que funciona
 - **Sessões curtas e frequentes:** uma ou duas aulas por dia valem mais que uma maratona.
-- **Tente antes de ver a resposta:** abra as dicas uma de cada vez. A solução abre depois da entrega; em **Travei, quero ver** ela abre antes, e o desafio conta como feito com ajuda (menos XP).
+- **Tente antes de ver a resposta:** abra as dicas uma de cada vez. A solução abre quando o código passa ou a entrega é feita; em **Ver a solução** ela abre antes, e o desafio conta como feito com ajuda (menos XP).
 - **Anote com as suas palavras** no caderno da aula.
 - **Favorite** o que vai consultar de novo.
 - **Revise o que ficou para trás** na tela **O que falta**.

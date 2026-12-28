@@ -270,23 +270,33 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .guided-note { margin-top: var(--s3); }
 .guided-note label { display: block; font-weight: 600; }
 
-/* prática: testes, solução liberada e editor */
-.testes { margin-bottom: var(--s3); }
-.entrega { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin: var(--s2) 0; }
-.entrega.com-solucao { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
-.entrega label, .lab label, .lab-titulo { display: block; font-weight: 600; margin: 0; }
-.solucao { min-width: 0; }
-.solucao h3 { margin-top: 0; }
-textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .86rem; line-height: 1.6; tab-size: 4; white-space: pre; overflow: auto; }
-.lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s3); align-items: start; }
-.lab-grid > div { min-width: 0; }
-.lab-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
-.lab-casos { list-style: none; padding: 0; margin: var(--s1) 0; display: grid; gap: var(--s2); }
-.lab-casos li { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-left-width: 4px; border-radius: 10px; padding: var(--s2); display: grid; gap: .2rem; }
+/* desafio: blocos numerados, um embaixo do outro, com o mesmo respiro */
+.desafio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.desafio > * { min-width: 0; margin: 0; }
+.desafio .apos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.dicas { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2); }
+.dicas details { margin: 0; flex: 1 1 14rem; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 12px; padding: .6rem .9rem; }
+.dicas summary { cursor: pointer; font-weight: 600; }
+.dicas:empty { display: none; }
+.bloco { min-width: 0; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 14px; padding: var(--s3); }
+.bloco > h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 var(--s2); font-size: 1.05rem; }
+.passo { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; flex: none; border-radius: 50%; background: var(--primary); color: #fff; font-size: .85rem; }
+.bloco .nota { margin: 0 0 var(--s2); }
+.bloco > label { display: block; font-weight: 600; }
+.bloco .hint { display: block; }
+.bloco .checks { margin: 0; }
+.lab-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
+.lab-status { margin: 0 0 var(--s2); font-weight: 600; }
+.lab-status.ok { color: color-mix(in srgb, #16a34a 75%, var(--text)); }
+.lab-casos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s2); }
+.lab-casos li { min-width: 0; margin: 0; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-left-width: 4px; border-radius: 10px; padding: var(--s2); display: flex; flex-direction: column; gap: .35rem; }
 .lab-casos li.ok { border-left-color: #22c55e; }
 .lab-casos li.bad { border-left-color: #ef4444; }
 .lab-casos code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.lab-casos .obtido:empty { display: none; }
+.espiar { margin-top: var(--s2); }
+.espiar .aviso { border: 1px solid #f59e0b; border-left-width: 4px; border-radius: 10px; padding: var(--s2) var(--s3); }
+.espiar .aviso p { margin: 0; }
+.solucao h4 { margin: var(--s3) 0 var(--s1); }
 
 /* editor com cara de VS Code: escuro em qualquer tema, como o programa */
 .vsc { border: 1px solid #333; border-radius: 10px; overflow: hidden; background: #1e1e1e; margin: var(--s1) 0 var(--s2); box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
@@ -294,7 +304,7 @@ textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, mono
 .vsc-tabs { display: flex; background: #252526; }
 .vsc-tab { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .9rem; background: #1e1e1e; color: #fff; border-top: 2px solid #007acc; font-size: .82rem; }
 .vsc-tab b { color: #e8d44d; font-size: .7rem; }
-.vsc-body { display: flex; height: 22rem; min-height: 10rem; overflow: auto; resize: vertical; color-scheme: dark; }
+.vsc-body { display: flex; min-height: 12rem; max-height: 28rem; overflow: auto; resize: vertical; color-scheme: dark; }
 .vsc .vsc-nums, .vsc .vsc-hl, .vsc textarea.vsc-input { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .86rem; line-height: 1.55; font-variant-ligatures: none; letter-spacing: 0; tab-size: 4; white-space: pre; margin: 0; border: 0; border-radius: 0; }
 .vsc .vsc-nums { position: sticky; left: 0; z-index: 2; flex: none; height: max-content; min-height: 100%; min-width: 3rem; padding: .6rem .7rem .6rem .5rem; text-align: right; color: #858585; background: #1e1e1e; user-select: none; overflow: visible; box-shadow: none; }
 .vsc-area { position: relative; flex: 1 0 auto; min-height: 100%; height: max-content; }
@@ -310,5 +320,3 @@ textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, mono
 .vsc .vsc-hl .t-api { color: #4ec9b0; }
 .vsc-status { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1.1rem; padding: .2rem .8rem; background: #007acc; color: #fff; font-size: .75rem; }
 .vsc-status .vsc-pos { margin-right: auto; }
-.conferir { margin-top: var(--s3); }
-.conferir .hint { display: block; margin-top: var(--s1); }

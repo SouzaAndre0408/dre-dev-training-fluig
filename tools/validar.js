@@ -50,14 +50,14 @@ for (const [id, x] of Object.entries(FA.links)) if (!/^https:\/\//.test(x.url)) 
 // 2b. critérios de teste, modelos e exercícios da tela (o modelo tem de passar nos próprios casos)
 for (const l of FA.lessons) {
   const g = FA.gabaritos[l.id];
-  if (!g || !g.ok || !g.tests.length) { P.push(l.id + ': sem critérios de teste'); continue; }
+  if (!g || !g.ok || (!g.run && !g.tests.length)) { P.push(l.id + ': sem critérios de teste'); continue; }
   if (g.model && g.lang === 'js') {
     try { new vm.Script(g.model); } catch (e) { try { new vm.Script('({' + g.model + '})'); } catch (e2) { P.push(l.id + ' modelo: ' + e.message); } }
   }
-  if (!g.run) continue;
-  FA.pratica.avaliar({ code: g.model, setup: g.run.setup, cases: g.run.cases }).forEach((r, i) => { if (!r.ok) P.push(l.id + ' modelo falha em "' + g.run.cases[i].nome + '": ' + r.got); });
-  FA.pratica.avaliar({ code: g.model, setup: g.run.setup, cases: FA.pratica.casosDaEntrega(l.id) }).forEach((r, i) => { if (!r.ok) P.push(l.id + ' modelo falha na conferência da entrega, caso ' + (i + 1) + ': ' + r.got); });
-  if (FA.pratica.avaliar({ code: g.run.starter, setup: g.run.setup, cases: g.run.cases }).every(r => r.ok)) P.push(l.id + ': o ponto de partida já passa em tudo');
+  if (!g.run || g.lang === 'html') continue; // HTML precisa de DOMParser: confira no navegador
+  const rodar = code => g.lang === 'sql' ? FA.pratica.avaliarEstrutura(code, g.run) : FA.pratica.avaliar({ code, setup: g.run.setup, cases: g.run.cases });
+  rodar(g.model).forEach((r, i) => { if (!r.ok) P.push(l.id + ' modelo falha em "' + g.run.cases[i].nome + '": ' + r.got); });
+  if (rodar(g.run.starter).every(r => r.ok)) P.push(l.id + ': o ponto de partida já passa em tudo');
   if (g.run.server && (FA.pratica.usaES6(g.run.starter) || FA.pratica.usaES6(g.model))) P.push(l.id + ': ES6 em código de servidor');
 }
 // espaço não separável do toLocaleString não pode contar como erro

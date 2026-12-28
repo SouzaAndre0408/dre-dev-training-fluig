@@ -76,7 +76,6 @@
         ['Situação real', l.example, 0],
         ['Código comentado', (l.code || []).map(function (c, k) { return codeDoc(c, id, k); }).join(''), 1],
         ['Onde e como pesquisar', l.research, 0],
-        ['Pratique na tela', FA.pratica.laboratorio(l, s), 1],
         ['Exercício guiado no LAB', '<ol class="guided">' + l.guided.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol>' +
           '<p class="callout ok"><strong>Deu certo quando:</strong> ' + gab.ok + '</p>' +
           '<div class="guided-note"><label for="gd">Suas anotações do exercício</label><textarea id="gd" rows="5" data-input="guided-note" data-key="' + id + '" placeholder="Escreva aqui o que você fez, o que encontrou e as dúvidas que ficaram.">' + E(s.checks['guided.' + id] || '') + '</textarea>' +
@@ -215,28 +214,37 @@
       var id = lessonId(btn), text = $('#ch').value.trim();
       if (FA.gabaritos[id].tests.some(function (_, k) { return !st().checks['test.' + id + '.' + k]; })) { FA.toast('Marque todos os testes que passaram. Se algum não passa, use as dicas.', 'err'); $('.testes input', main).focus(); return; }
       if (text.length < 40) { FA.toast('Cole o código ou descreva o que fez (mínimo 40 caracteres).', 'err'); $('#ch').focus(); return; }
-      var visto = st().checks['seen.' + id];
-      var noHelp = visto ? visto === 'sem' : !helped[id] && !st().checks['help.' + id];
-      st().checks['seen.' + id] = noHelp ? 'sem' : 'com';
-      st().challenge[id] = { text: text, date: new Date().toISOString(), noHelp: noHelp };
-      S.log('Desafio registrado: ' + FA.byId(FA.lessons, id).title); S.save(); FA.render(true); G.confetti(); announceAchievements();
+      registrarDesafio(id, text); S.save(); FA.render(true); G.confetti(); announceAchievements();
     },
     'challenge-peek': function (btn) {
       if (!btn.getAttribute('data-confirm')) { btn.setAttribute('data-confirm', '1'); btn.textContent = 'Confirmar: ver a solução (conta como com ajuda)'; return; }
       var id = lessonId(btn);
       st().checks['peek.' + id] = true; st().checks['help.' + id] = true; st().checks['seen.' + id] = 'com'; S.save(); FA.render(true);
     },
-    'lab-run': function (btn) {
-      var id = lessonId(btn), box = btn.closest('.lab');
-      FA.pratica.executar(FA.byId(FA.lessons, id), box, box.querySelector('.code-input').value, FA.gabaritos[id].run.cases);
-    },
     'ch-run': function (btn) {
-      var id = lessonId(btn);
-      FA.pratica.executar(FA.byId(FA.lessons, id), btn.closest('.conferir'), $('#ch').value, FA.pratica.casosDaEntrega(id));
+      var id = lessonId(btn), l = FA.byId(FA.lessons, id), code = $('#ch').value;
+      btn.disabled = true;
+      FA.pratica.executar(id, code, function (res) {
+        btn.disabled = false;
+        var art = $('article[data-lesson="' + id + '"]', main);
+        if (!art) return;
+        var novo = false;
+        if (!res.passou && !res.erro) st().checks['fail.' + id] = true;
+        if (res.passou) {
+          delete st().checks['fail.' + id];
+          if (!st().challenge[id]) { registrarDesafio(id, code); novo = true; } else st().challenge[id].text = code;
+        }
+        st().checks['draft.' + id] = code; S.save();
+        $('.apos', art).innerHTML = FA.pratica.depois(l, st());
+        if (novo) { chrome(); G.confetti(); announceAchievements(); }
+      });
     },
-    'lab-reset': function (btn) {
-      if (!confirm('Apagar o seu código e voltar ao ponto de partida?')) return;
-      delete st().checks['run.' + lessonId(btn)]; S.save(); FA.render(true);
+    'peek-ask': function (btn) { btn.hidden = true; btn.nextElementSibling.hidden = false; },
+    'peek-cancel': function (btn) { var a = btn.closest('.aviso'); a.hidden = true; a.previousElementSibling.hidden = false; },
+    'challenge-peek': function (btn) {
+      var id = lessonId(btn);
+      st().checks['peek.' + id] = true; st().checks['help.' + id] = true; st().checks['seen.' + id] = 'com'; S.save();
+      if (FA.gabaritos[id].run) $('.apos', main).innerHTML = FA.pratica.depois(FA.byId(FA.lessons, id), st()); else FA.render(true);
     },
     'challenge-undo': function (btn) {
       var id = lessonId(btn);
@@ -301,6 +309,13 @@
       S.reset(); FA.render(); FA.toast('Progresso apagado. Há um botão para restaurar.');
     }
   };
+  function registrarDesafio(id, text) {
+    var visto = st().checks['seen.' + id];
+    var noHelp = visto ? visto === 'sem' : !helped[id] && !st().checks['help.' + id];
+    st().checks['seen.' + id] = noHelp ? 'sem' : 'com';
+    st().challenge[id] = { text: text, date: new Date().toISOString(), noHelp: noHelp };
+    S.log('Desafio registrado: ' + FA.byId(FA.lessons, id).title);
+  }
   function faltaNoProjeto(p, s) {
     var total = p.phases.reduce(function (a, f) { return a + f.tasks.length; }, 0);
     var feitas = Object.keys(s.tasks || {}).filter(function (k) { return s.tasks[k]; }).length;
@@ -339,8 +354,7 @@
     var t = e.target, kind = t.getAttribute('data-input'), key = t.getAttribute('data-key');
     if (kind === 'note') FA.notes.update(t.closest('[data-note]').getAttribute('data-note'), t.value);
     else if (kind === 'guided-note') { if (t.value) st().checks['guided.' + key] = t.value; else delete st().checks['guided.' + key]; S.save(); }
-    else if (kind === 'run-code') { st().checks['run.' + key] = t.value; S.save(); }
-    else if (kind === 'challenge-draft') { if (!st().challenge[key]) { st().checks['draft.' + key] = t.value; S.save(); } else {
+    else if (kind === 'challenge-draft') { if (!st().challenge[key] || FA.gabaritos[key].run) { st().checks['draft.' + key] = t.value; if (st().challenge[key]) st().challenge[key].text = t.value; S.save(); } else {
       st().challenge[key].text = t.value;
       if (t.value.trim().length < 40) {
         st().checks['draft.' + key] = t.value; delete st().challenge[key];
