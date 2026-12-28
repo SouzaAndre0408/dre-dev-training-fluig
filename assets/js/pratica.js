@@ -257,10 +257,10 @@
     var cards = '<ul class="casos">' + run.cases.map(function (c, i) {
       var r = res && res.casos && res.casos[i], cls = r ? (r.ok ? 'ok' : 'bad') : 'espera';
       var obtido = !r ? '—' : quebrou ? 'não executou' : r.got === '' ? '(vazio)' : r.got;
-      return '<li class="' + cls + '"><strong>' + E(c.nome) + '</strong>' +
+      return '<li class="' + cls + '"><div class="caso-topo"><strong>' + E(c.nome) + '</strong>' +
+        '<span>' + (r ? (r.ok ? 'Aprovado' : 'Revisar') : 'Aguardando') + '</span></div>' +
         '<dl><div class="esperado"><dt>Esperado</dt><dd>' + E(mostra(c.expect)) + '</dd></div>' +
-        '<div class="obtido"><dt>Obtido</dt><dd>' + E(obtido) + '</dd></div></dl>' +
-        '<p>' + (r ? (r.ok ? 'Aprovado' : 'Revisar') : 'Aguardando') + '</p></li>';
+        '<div class="obtido"><dt>Obtido</dt><dd>' + E(obtido) + '</dd></div></dl></li>';
     }).join('') + '</ul>';
     return cartao(IC.teste, 'Conferência', 'O seu resultado ao lado do esperado.', placar + cards + (!livre && (falhou || s.checks['fail.' + id]) ? espiar() : ''), '', estado) +
       (livre ? cartao(IC.ideia, 'Como poderia ter ficado', 'Uma forma de resolver. A sua pode ser diferente.', solucaoCorpo(l, FA.gabaritos[id])) : '');
