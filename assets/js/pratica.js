@@ -208,16 +208,89 @@
       '<div class="aviso" hidden><p><strong>Tem certeza?</strong> Se abrir agora, o desafio conta como feito com ajuda e rende menos XP.</p>' +
       '<div class="lab-actions"><button type="button" class="btn primary" data-action="challenge-peek">Mostrar a solução</button><button type="button" class="btn" data-action="peek-cancel">Continuar tentando</button></div></div></div>';
   }
-  function solucao(l, g, passo) {
+  function solucao(l, g, passo) { return bloco(passo, 'Como poderia ter ficado', solucaoCorpo(l, g), 'solucao'); }
+  function solucaoCorpo(l, g) {
     var texto = l.challenge.solution;
     if (g.model) texto = texto.replace(/<div class="code">[\s\S]*?<\/pre><\/div>/g, ''); // o modelo formatado substitui o resumido
-    return bloco(passo, 'Como poderia ter ficado', texto +
+    return texto +
       (g.model ? FA.codeBlock(g.model, g.lang, (g.run && g.run.arquivo) || 'modelo') : '') +
       (g.names.length ? '<h4>Nomes e funções recomendados</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>', 'solucao');
+      '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>';
   }
+  /* ---------- layout novo (piloto): depois de validado, vale para toda aula com código ---------- */
+  var NOVO = { j04: true };
+  var SVG = function (d) { return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var IC = {
+    dica: SVG('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.300 1 2.100V18h6v-1.200c0-.8.4-1.600 1-2.100A7 7 0 0 0 12 2z"/>'),
+    codigo: SVG('<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'),
+    teste: SVG('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/>'),
+    ideia: SVG('<path d="M12 3l2.6 5.3 5.9.9-4.200 4.100 1 5.800L12 16.400 6.700 19.100l1-5.800L3.500 9.200l5.900-.9z"/>'),
+    ok: SVG('<path d="M5 12.5 10 17l9-10"/>'),
+    nao: SVG('<path d="M6 6l12 12M18 6 6 18"/>'),
+    info: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
+    copiar: SVG('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')
+  };
+  function cartao(icone, titulo, sub, corpo, selo, classe) {
+    return '<section class="cartao' + (classe ? ' ' + classe : '') + '"><header><span class="cartao-ico">' + icone + '</span><div><h3>' + titulo + '</h3>' +
+      (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (selo || '') + '</header>' + corpo + '</section>';
+  }
+  function conferenciaNova(l, s) {
+    var id = l.id, run = FA.gabaritos[id].run, res = P.ultimo[id], saved = s.challenge[id], livre = P.liberada(id, s);
+    var feitos = res && res.casos ? res.casos.filter(function (c) { return c.ok; }).length : 0;
+    var total = run.cases.length, passou = !!(res && res.passou), falhou = !!(res && !res.passou), pct = Math.round(feitos / total * 100);
+    var estado = passou || (!res && saved) ? 'ok' : falhou ? 'bad' : 'espera';
+    var titulo = passou ? 'Todos os testes passaram!' : falhou ? (res.erro ? 'Não deu para executar' : 'Ainda não passou') : saved ? 'Desafio registrado' : 'Pronto para conferir';
+    var texto = passou ? 'Passou nos ' + total + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
+      : falhou ? (res.erro || 'Veja nos cartões o que veio diferente, ajuste e confira de novo.')
+        : saved ? 'Clique em Conferir para rodar os testes de novo.' : 'Escreva a lógica e clique em Conferir meu código.';
+    var avisos = [];
+    if (res && res.es6) avisos.push('há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.');
+    if (res && res.intl) avisos.push('Intl e toLocaleString funcionam no navegador, mas no servidor do Fluig (Rhino) podem não formatar.');
+    var placar = '<div class="placar ' + estado + '"><span class="placar-ico">' + (estado === 'bad' ? IC.nao : IC.ok) + '</span>' +
+      '<div class="placar-txt" role="status"><strong class="lab-status">' + E(titulo) + '</strong><span>' + E(texto) + '</span></div>' +
+      '<div class="medidor"><span><b>Progresso dos testes</b><em>' + feitos + ' de ' + total + '</em></span><i><u style="width:' + pct + '%"></u></i></div></div>' +
+      avisos.map(function (a) { return '<p class="alerta">' + IC.info + '<span><b>Atenção:</b> ' + E(a) + '</span></p>'; }).join('');
+    var cards = '<ul class="casos">' + run.cases.map(function (c, i) {
+      var r = res && res.casos && res.casos[i], cls = r ? (r.ok ? 'ok' : 'bad') : 'espera';
+      return '<li class="' + cls + '"><div class="caso-topo"><strong>' + E(c.nome) + '</strong><span>' + (r ? (r.ok ? IC.ok : IC.nao) : '') + '</span></div>' +
+        '<dl><dt>Esperado</dt><dd><code>' + E(mostra(c.expect)) + '</code></dd><dt>Obtido</dt><dd><code>' + E(r ? (r.got === '' ? '(vazio)' : r.got) : '—') + '</code></dd></dl>' +
+        '<p>' + (r ? (r.ok ? IC.ok + ' Aprovado' : IC.nao + ' Revisar') : 'Aguardando') + '</p></li>';
+    }).join('') + '</ul>';
+    var selo = '<span class="selo ' + estado + '">' + (estado === 'ok' ? IC.ok + ' Concluído' : estado === 'bad' ? 'Revisar' : 'Aguardando') + '</span>';
+    return cartao(IC.teste, 'Conferência', 'O seu resultado ao lado do esperado.', placar + cards + (!livre && (falhou || s.checks['fail.' + id]) ? espiar() : ''), selo, estado) +
+      (livre ? cartao(IC.ideia, 'Como poderia ter ficado', 'Uma forma de resolver. A sua pode ser diferente.', solucaoCorpo(l, FA.gabaritos[id])) : '');
+  }
+  function desafioNovo(l, s) {
+    var id = l.id, ch = l.challenge, g = FA.gabaritos[id], saved = s.challenge[id];
+    var escrito = (saved && saved.text) || s.checks['draft.' + id] || s.checks['run.' + id] || '';
+    var dicas = ch.hints.map(function (h, k) {
+      return '<details data-help="' + id + '"><summary><span class="dica-ico">' + IC.dica + '</span><span><strong>Dica ' + (k + 1) + '</strong><small>Clique para ver</small></span></summary><p>' + h + '</p></details>';
+    }).join('');
+    var janela = editor(id, g.run.arquivo, g.lang, escrito || g.run.starter, g.run.starter)
+      .replace('<div class="vsc-tabs">', '<div class="vsc-tabs"><span class="vsc-bolas" aria-hidden="true"><i></i><i></i><i></i></span>')
+      .replace('</span></div><div class="vsc-body">', '</span><button type="button" class="vsc-copiar" data-copiar title="Copiar código" aria-label="Copiar código">' + IC.copiar + '</button></div><div class="vsc-body">');
+    return '<div class="desafio v2"><p class="enunciado">' + ch.text + '</p><div class="dicas">' + dicas + '</div>' +
+      cartao(IC.codigo, 'Seu código', E(g.run.nota) + ' O nome já está escrito: digite só a lógica.', janela +
+        '<div class="rodape"><button type="button" class="btn primary" data-action="ch-run">▶ Conferir meu código</button>' +
+        '<small class="hint">Ctrl+Enter confere · Tab recua · Sem código de cliente nem dados reais</small></div>') +
+      '<div class="apos">' + P.depois(l, s) + '</div></div>';
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copiar]');
+    if (!b) return;
+    var texto = b.closest('.vsc').querySelector('#ch').value;
+    var ok = function () { FA.toast('Código copiado.'); };
+    var antigo = function () {
+      var t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select();
+      var deu = document.execCommand('copy'); t.remove();
+      if (deu) ok(); else FA.toast('Selecione o código e use Ctrl+C.', 'err');
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, antigo); else antigo();
+  });
+
   /* conferência e solução: redesenhadas sozinhas, sem mexer no editor de quem está digitando */
   P.depois = function (l, s) {
+    if (NOVO[l.id]) return conferenciaNova(l, s);
     var id = l.id, g = FA.gabaritos[id], res = P.ultimo[id], saved = s.challenge[id], livre = P.liberada(id, s);
     var falhou = !!s.checks['fail.' + id] || !!(res && !res.passou);
     return bloco(2, 'Conferência', '<p class="lab-status' + (res && res.passou ? ' ok' : '') + '" role="status">' + E(mensagem(res, saved)) + '</p>' + casos(g.run, res) +
@@ -225,6 +298,7 @@
   };
 
   P.desafio = function (l, s) {
+    if (NOVO[l.id]) return desafioNovo(l, s);
     var id = l.id, ch = l.challenge, g = FA.gabaritos[id], saved = s.challenge[id], livre = P.liberada(id, s);
     var escrito = (saved && saved.text) || s.checks['draft.' + id] || s.checks['run.' + id] || '';
     var topo = '<div class="desafio"><p class="enunciado">' + ch.text + '</p><div class="dicas">' +
