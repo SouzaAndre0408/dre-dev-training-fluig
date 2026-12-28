@@ -185,23 +185,6 @@
   function bloco(passo, titulo, corpo, classe) {
     return '<section class="bloco' + (classe ? ' ' + classe : '') + '"><h3><span class="passo">' + passo + '</span>' + titulo + '</h3>' + corpo + '</section>';
   }
-  function casos(run, res) {
-    return '<ul class="lab-casos">' + run.cases.map(function (c, i) {
-      var r = res && res.casos && res.casos[i];
-      return '<li class="' + (r ? (r.ok ? 'ok' : 'bad') : '') + '"><strong>' + E(c.nome) + '</strong><span>esperado: <code>' + E(mostra(c.expect)) + '</code></span>' +
-        (r ? '<span>' + (r.ok ? '✓' : '✗') + ' obtido: <code>' + E(r.got === '' ? '(vazio)' : r.got) + '</code></span>' : '') + '</li>';
-    }).join('') + '</ul>';
-  }
-  function mensagem(res, saved) {
-    if (!res) return saved ? '✓ Desafio registrado. Pode conferir de novo quando quiser.' : 'Ainda não conferido.';
-    if (res.erro) return res.erro;
-    var certos = res.casos.filter(function (c) { return c.ok; }).length;
-    var msg = res.passou ? 'Passou nos ' + certos + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
-      : certos + ' de ' + res.casos.length + ' casos passaram. Ajuste o código e confira de novo.';
-    if (res.es6) msg += ' Atenção: há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.';
-    if (res.intl) msg += ' Atenção: no servidor do Fluig (evento ou dataset) o Intl não existe e o toLocaleString pode não formatar.';
-    return msg;
-  }
   /* aviso antes de mostrar a solução sem ter acertado */
   function espiar() {
     return '<div class="espiar"><button type="button" class="btn" data-action="peek-ask">Ver a solução</button>' +
@@ -218,8 +201,7 @@
       (g.names.length ? '<h4>Nomes e funções recomendados</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>';
   }
-  /* ---------- layout novo (piloto): depois de validado, vale para toda aula com código ---------- */
-  var NOVO = { j04: true };
+  /* ---------- desafio com código: editor, conferência e solução ---------- */
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var IC = {
     dica: SVG('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.300 1 2.100V18h6v-1.200c0-.8.4-1.600 1-2.100A7 7 0 0 0 12 2z"/>'),
@@ -231,11 +213,11 @@
     info: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
     copiar: SVG('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')
   };
-  function cartao(icone, titulo, sub, corpo, selo, classe) {
+  function cartao(icone, titulo, sub, corpo, classe) {
     return '<section class="cartao' + (classe ? ' ' + classe : '') + '"><header><span class="cartao-ico">' + icone + '</span><div><h3>' + titulo + '</h3>' +
-      (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (selo || '') + '</header>' + corpo + '</section>';
+      (sub ? '<p>' + sub + '</p>' : '') + '</div></header>' + corpo + '</section>';
   }
-  function conferenciaNova(l, s) {
+  function conferencia(l, s) {
     var id = l.id, run = FA.gabaritos[id].run, res = P.ultimo[id], saved = s.challenge[id], livre = P.liberada(id, s);
     var feitos = res && res.casos ? res.casos.filter(function (c) { return c.ok; }).length : 0;
     var total = run.cases.length, passou = !!(res && res.passou), falhou = !!(res && !res.passou), pct = Math.round(feitos / total * 100);
@@ -246,7 +228,7 @@
     var titulo = passou ? 'Todos os testes passaram!' : falhou ? (res.erro || quebrou ? 'O código não executou' : 'Ainda não passou') : saved ? 'Desafio registrado' : 'Pronto para conferir';
     var texto = passou ? 'Passou nos ' + total + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
       : falhou ? (res.erro || (quebrou ? 'Há um erro de escrita no código (' + quebrou + '). Confira parênteses, chaves, vírgulas e aspas.' : 'Veja nos cartões o que veio diferente, ajuste e confira de novo.'))
-        : saved ? 'Clique em Conferir para rodar os testes de novo.' : 'Escreva a lógica e clique em Conferir meu código.';
+        : saved ? 'Clique em Conferir para rodar os testes de novo.' : 'Escreva no editor e clique em Conferir meu código.';
     var avisos = [];
     if (res && res.es6) avisos.push('há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.');
     if (res && res.intl) avisos.push('no navegador funciona, mas no servidor do Fluig (evento ou dataset) o Intl não existe e o toLocaleString pode não formatar.');
@@ -262,10 +244,10 @@
         '<dl><div class="esperado"><dt>Esperado</dt><dd>' + E(mostra(c.expect)) + '</dd></div>' +
         '<div class="obtido"><dt>Obtido</dt><dd>' + E(obtido) + '</dd></div></dl></li>';
     }).join('') + '</ul>';
-    return cartao(IC.teste, 'Conferência', 'O seu resultado ao lado do esperado.', placar + cards + (!livre && (falhou || s.checks['fail.' + id]) ? espiar() : ''), '', estado) +
+    return cartao(IC.teste, 'Conferência', 'O seu resultado ao lado do esperado.', placar + cards + (!livre && (falhou || s.checks['fail.' + id]) ? espiar() : ''), estado) +
       (livre ? cartao(IC.ideia, 'Como poderia ter ficado', 'Uma forma de resolver. A sua pode ser diferente.', solucaoCorpo(l, FA.gabaritos[id])) : '');
   }
-  function desafioNovo(l, s) {
+  function desafioCodigo(l, s) {
     var id = l.id, ch = l.challenge, g = FA.gabaritos[id], saved = s.challenge[id];
     var escrito = (saved && saved.text) || s.checks['draft.' + id] || s.checks['run.' + id] || '';
     var dicas = ch.hints.map(function (h, k) {
@@ -275,7 +257,7 @@
       .replace('<div class="vsc-tabs">', '<div class="vsc-tabs"><span class="vsc-bolas" aria-hidden="true"><i></i><i></i><i></i></span>')
       .replace('</span></div><div class="vsc-body">', '</span><button type="button" class="vsc-copiar" data-copiar title="Copiar código" aria-label="Copiar código">' + IC.copiar + '</button></div><div class="vsc-body">');
     return '<div class="desafio v2"><p class="enunciado">' + ch.text + '</p><div class="dicas">' + dicas + '</div>' +
-      cartao(IC.codigo, 'Seu código', E(g.run.nota) + ' O nome já está escrito: digite só a lógica.', janela +
+      cartao(IC.codigo, 'Seu código', E(g.run.nota) + (g.lang === 'js' ? ' O nome da função já está escrito: digite só a lógica.' : ''), janela +
         '<div class="rodape"><button type="button" class="btn primary" data-action="ch-run">▶ Conferir meu código</button>' +
         '<small class="hint">Ctrl+Enter confere · Tab recua · Sem código de cliente nem dados reais</small></div>') +
       '<div class="apos">' + P.depois(l, s) + '</div></div>';
@@ -294,27 +276,14 @@
   });
 
   /* conferência e solução: redesenhadas sozinhas, sem mexer no editor de quem está digitando */
-  P.depois = function (l, s) {
-    if (NOVO[l.id]) return conferenciaNova(l, s);
-    var id = l.id, g = FA.gabaritos[id], res = P.ultimo[id], saved = s.challenge[id], livre = P.liberada(id, s);
-    var falhou = !!s.checks['fail.' + id] || !!(res && !res.passou);
-    return bloco(2, 'Conferência', '<p class="lab-status' + (res && res.passou ? ' ok' : '') + '" role="status">' + E(mensagem(res, saved)) + '</p>' + casos(g.run, res) +
-      (!livre && falhou ? espiar() : '')) + (livre ? solucao(l, g, 3) : '');
-  };
+  P.depois = conferencia;
 
   P.desafio = function (l, s) {
-    if (NOVO[l.id]) return desafioNovo(l, s);
+    if (FA.gabaritos[l.id].run) return desafioCodigo(l, s);
     var id = l.id, ch = l.challenge, g = FA.gabaritos[id], saved = s.challenge[id], livre = P.liberada(id, s);
     var escrito = (saved && saved.text) || s.checks['draft.' + id] || s.checks['run.' + id] || '';
     var topo = '<div class="desafio"><p class="enunciado">' + ch.text + '</p><div class="dicas">' +
       ch.hints.map(function (h, k) { return '<details data-help="' + id + '"><summary>Dica ' + (k + 1) + '</summary><p>' + h + '</p></details>'; }).join('') + '</div>';
-
-    if (g.run) {
-      return topo + bloco(1, 'Seu código', '<p class="nota">' + E(g.run.nota) + (g.lang === 'js' ? ' <strong>O nome da função já está escrito: digite só a lógica.</strong>' : '') + '</p>' + editor(id, g.run.arquivo, g.lang, escrito || g.run.starter, g.run.starter) +
-        '<div class="lab-actions"><button type="button" class="btn primary" data-action="ch-run">▶ Conferir meu código</button></div>' +
-        '<small class="hint">Tab recua a linha; Shift+Tab sai do campo; Ctrl+Enter confere. Não cole código de cliente nem dados reais. A conferência é uma simulação.</small>') +
-        '<div class="apos">' + P.depois(l, s) + '</div></div>';
-    }
 
     var testes = g.tests.map(function (t, k) {
       var key = 'test.' + id + '.' + k;
