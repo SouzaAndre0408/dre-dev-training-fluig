@@ -240,9 +240,12 @@
     var feitos = res && res.casos ? res.casos.filter(function (c) { return c.ok; }).length : 0;
     var total = run.cases.length, passou = !!(res && res.passou), falhou = !!(res && !res.passou), pct = Math.round(feitos / total * 100);
     var estado = passou || (!res && saved) ? 'ok' : falhou ? 'bad' : 'espera';
-    var titulo = passou ? 'Todos os testes passaram!' : falhou ? (res.erro ? 'Não deu para executar' : 'Ainda não passou') : saved ? 'Desafio registrado' : 'Pronto para conferir';
+    /* o mesmo erro em todos os casos é um erro no código: aparece uma vez só, no placar */
+    var quebrou = '';
+    if (falhou && res.casos && res.casos.length && res.casos.every(function (c) { return !c.ok && c.got === res.casos[0].got && /^\w*Error\b/.test(c.got); })) quebrou = res.casos[0].got;
+    var titulo = passou ? 'Todos os testes passaram!' : falhou ? (res.erro || quebrou ? 'O código não executou' : 'Ainda não passou') : saved ? 'Desafio registrado' : 'Pronto para conferir';
     var texto = passou ? 'Passou nos ' + total + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
-      : falhou ? (res.erro || 'Veja nos cartões o que veio diferente, ajuste e confira de novo.')
+      : falhou ? (res.erro || (quebrou ? 'Há um erro de escrita no código (' + quebrou + '). Confira parênteses, chaves, vírgulas e aspas.' : 'Veja nos cartões o que veio diferente, ajuste e confira de novo.'))
         : saved ? 'Clique em Conferir para rodar os testes de novo.' : 'Escreva a lógica e clique em Conferir meu código.';
     var avisos = [];
     if (res && res.es6) avisos.push('há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.');
@@ -253,12 +256,13 @@
       avisos.map(function (a) { return '<p class="alerta">' + IC.info + '<span><b>Atenção:</b> ' + E(a) + '</span></p>'; }).join('');
     var cards = '<ul class="casos">' + run.cases.map(function (c, i) {
       var r = res && res.casos && res.casos[i], cls = r ? (r.ok ? 'ok' : 'bad') : 'espera';
-      return '<li class="' + cls + '"><div class="caso-topo"><strong>' + E(c.nome) + '</strong><span>' + (r ? (r.ok ? IC.ok : IC.nao) : '') + '</span></div>' +
-        '<dl><dt>Esperado</dt><dd><code>' + E(mostra(c.expect)) + '</code></dd><dt>Obtido</dt><dd><code>' + E(r ? (r.got === '' ? '(vazio)' : r.got) : '—') + '</code></dd></dl>' +
-        '<p>' + (r ? (r.ok ? IC.ok + ' Aprovado' : IC.nao + ' Revisar') : 'Aguardando') + '</p></li>';
+      var obtido = !r ? '—' : quebrou ? 'não executou' : r.got === '' ? '(vazio)' : r.got;
+      return '<li class="' + cls + '"><strong>' + E(c.nome) + '</strong>' +
+        '<dl><div class="esperado"><dt>Esperado</dt><dd>' + E(mostra(c.expect)) + '</dd></div>' +
+        '<div class="obtido"><dt>Obtido</dt><dd>' + E(obtido) + '</dd></div></dl>' +
+        '<p>' + (r ? (r.ok ? 'Aprovado' : 'Revisar') : 'Aguardando') + '</p></li>';
     }).join('') + '</ul>';
-    var selo = '<span class="selo ' + estado + '">' + (estado === 'ok' ? IC.ok + ' Concluído' : estado === 'bad' ? 'Revisar' : 'Aguardando') + '</span>';
-    return cartao(IC.teste, 'Conferência', 'O seu resultado ao lado do esperado.', placar + cards + (!livre && (falhou || s.checks['fail.' + id]) ? espiar() : ''), selo, estado) +
+    return cartao(IC.teste, 'Conferência', 'O seu resultado ao lado do esperado.', placar + cards + (!livre && (falhou || s.checks['fail.' + id]) ? espiar() : ''), '', estado) +
       (livre ? cartao(IC.ideia, 'Como poderia ter ficado', 'Uma forma de resolver. A sua pode ser diferente.', solucaoCorpo(l, FA.gabaritos[id])) : '');
   }
   function desafioNovo(l, s) {
