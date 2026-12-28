@@ -21,12 +21,10 @@ function createDataset(fields, constraints, sortFields) {
         var log = { info: function () {}, warn: function () {}, error: function () {}, debug: function () {} };
         
 function paraMoeda(numero) {
-    var formato = new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+    var partes = (Number(numero) || 0).toFixed(2).split(".");
+    var milhar = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-    return formato.format(Number(numero) || 0);
+    return "R$ " + milhar + "," + partes[1];
 }
         return paraMoeda(0);
     });
@@ -36,12 +34,10 @@ function paraMoeda(numero) {
         var log = { info: function () {}, warn: function () {}, error: function () {}, debug: function () {} };
         
 function paraMoeda(numero) {
-    var formato = new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+    var partes = (Number(numero) || 0).toFixed(2).split(".");
+    var milhar = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-    return formato.format(Number(numero) || 0);
+    return "R$ " + milhar + "," + partes[1];
 }
         return paraMoeda(5.5);
     });
@@ -51,12 +47,10 @@ function paraMoeda(numero) {
         var log = { info: function () {}, warn: function () {}, error: function () {}, debug: function () {} };
         
 function paraMoeda(numero) {
-    var formato = new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+    var partes = (Number(numero) || 0).toFixed(2).split(".");
+    var milhar = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-    return formato.format(Number(numero) || 0);
+    return "R$ " + milhar + "," + partes[1];
 }
         return paraMoeda(1234.5);
     });
@@ -66,12 +60,10 @@ function paraMoeda(numero) {
         var log = { info: function () {}, warn: function () {}, error: function () {}, debug: function () {} };
         
 function paraMoeda(numero) {
-    var formato = new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+    var partes = (Number(numero) || 0).toFixed(2).split(".");
+    var milhar = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-    return formato.format(Number(numero) || 0);
+    return "R$ " + milhar + "," + partes[1];
 }
         return paraMoeda(1000000);
     });

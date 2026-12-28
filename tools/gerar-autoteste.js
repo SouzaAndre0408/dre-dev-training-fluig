@@ -16,7 +16,7 @@ for (const [id, g] of Object.entries(ctx.FA.gabaritos)) {
     '        var __g = ' + JSON.stringify(c.global || {}) + ';\n' +
     '        function getValue(k) { return __g[k] === undefined ? null : __g[k]; }\n' +
     '        var log = { info: function () {}, warn: function () {}, error: function () {}, debug: function () {} };\n' +
-    '        ' + (g.run.setup || '') + '\n' + g.model + '\n        ' + c.run + '\n    });'));
+    '        ' + (g.run.setup || '') + '\n' + (g.servidor || g.model) + '\n        ' + c.run + '\n    });'));
 }
 const saida = '// GERADO por tools/gerar-autoteste.js. Crie um dataset customizado chamado ds_academy_autoteste, cole tudo e consulte.\n' +
   'function createDataset(fields, constraints, sortFields) {\n' +

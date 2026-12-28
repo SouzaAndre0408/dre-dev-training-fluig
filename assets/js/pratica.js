@@ -199,7 +199,7 @@
     var msg = res.passou ? 'Passou nos ' + certos + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
       : certos + ' de ' + res.casos.length + ' casos passaram. Ajuste o código e confira de novo.';
     if (res.es6) msg += ' Atenção: há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.';
-    if (res.intl) msg += ' Atenção: Intl e toLocaleString funcionam no navegador, mas no servidor do Fluig (Rhino) podem não formatar.';
+    if (res.intl) msg += ' Atenção: no servidor do Fluig (evento ou dataset) o Intl não existe e o toLocaleString pode não formatar.';
     return msg;
   }
   /* aviso antes de mostrar a solução sem ter acertado */
@@ -214,6 +214,7 @@
     if (g.model) texto = texto.replace(/<div class="code">[\s\S]*?<\/pre><\/div>/g, ''); // o modelo formatado substitui o resumido
     return texto +
       (g.model ? FA.codeBlock(g.model, g.lang, (g.run && g.run.arquivo) || 'modelo') : '') +
+      (g.servidor ? '<h4>No servidor (evento ou dataset)</h4>' + FA.codeBlock(g.servidor, g.lang, 'versão para o Rhino') : '') +
       (g.names.length ? '<h4>Nomes e funções recomendados</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>';
   }
@@ -245,7 +246,7 @@
         : saved ? 'Clique em Conferir para rodar os testes de novo.' : 'Escreva a lógica e clique em Conferir meu código.';
     var avisos = [];
     if (res && res.es6) avisos.push('há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.');
-    if (res && res.intl) avisos.push('Intl e toLocaleString funcionam no navegador, mas no servidor do Fluig (Rhino) podem não formatar.');
+    if (res && res.intl) avisos.push('no navegador funciona, mas no servidor do Fluig (evento ou dataset) o Intl não existe e o toLocaleString pode não formatar.');
     var placar = '<div class="placar ' + estado + '"><span class="placar-ico">' + (estado === 'bad' ? IC.nao : IC.ok) + '</span>' +
       '<div class="placar-txt" role="status"><strong class="lab-status">' + E(titulo) + '</strong><span>' + E(texto) + '</span></div>' +
       '<div class="medidor"><span><b>Progresso dos testes</b><em>' + feitos + ' de ' + total + '</em></span><i><u style="width:' + pct + '%"></u></i></div></div>' +

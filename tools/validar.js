@@ -71,6 +71,12 @@ for (const [id, g] of Object.entries(FA.gabaritos)) {
   if (!corpos.length || corpos.some(c => c === null)) { P.push(id + ': modelo não tem a função do esqueleto'); continue; }
   FA.pratica.avaliar({ code: FA.pratica.montar(partes, corpos), setup: g.run.setup, cases: g.run.cases }).forEach((r, i) => { if (!r.ok) P.push(id + ' só com o miolo do modelo falha no caso ' + (i + 1) + ': ' + r.got); });
 }
+// a versão de servidor tem de passar nos mesmos casos, sem Intl
+for (const [id, g] of Object.entries(FA.gabaritos)) {
+  if (!g.servidor) continue;
+  if (/\bIntl\b|toLocaleString/.test(g.servidor)) P.push(id + ': versão de servidor usa Intl');
+  FA.pratica.avaliar({ code: g.servidor, setup: g.run.setup, cases: g.run.cases }).forEach((r, i) => { if (!r.ok) P.push(id + ': versão de servidor falha no caso ' + (i + 1) + ': ' + r.got); });
+}
 // espaço não separável do toLocaleString não pode contar como erro
 if (!FA.pratica.avaliar({ code: '', setup: '', cases: [{ run: 'return "R$\\u00a05,50";', expect: 'R$ 5,50' }] })[0].ok) P.push('pratica: espaço não separável reprovando resposta certa');
 for (const id of Object.keys(FA.gabaritos)) if (!FA.byId(FA.lessons, id)) P.push('gabarito sem aula: ' + id);
