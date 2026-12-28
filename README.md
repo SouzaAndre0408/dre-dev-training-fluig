@@ -80,7 +80,7 @@ O `ABRIR-TRAINING.cmd` liga um pequeno servidor que atende apenas o seu computad
 
 ### Antes de começar
 1. No Dashboard, clique em **Como posso te chamar?**.
-2. Consiga um ambiente Fluig para praticar (um LAB ou ambiente de testes). **Nunca pratique em produção.** A plataforma não executa código Fluig: ela ensina, e você testa no seu ambiente.
+2. Consiga um ambiente Fluig para praticar (um LAB ou ambiente de testes). **Nunca pratique em produção.** A plataforma não executa código no Fluig: ela ensina, simula alguns exercícios e você testa no seu ambiente.
 3. Na aula **Ambiente: Eclipse, VS Code e o Fluig LAB**, descubra a versão do seu Fluig e anote em **Configurações**.
 
 ### O ciclo de cada aula
@@ -89,14 +89,18 @@ O `ABRIR-TRAINING.cmd` liga um pequeno servidor que atende apenas o seu computad
 3. **Código comentado:** leia as observações antes de copiar. Repare onde o arquivo fica e quem o chama.
 4. **Exercício guiado no LAB:** faça no seu ambiente, digitando o código.
 5. **Fixação:** responda o questionário (é preciso 70% ou mais para concluir a aula).
-6. **Aprofundar:** situação real, desafio individual, erros comuns e links.
-7. **Concluir aula:** só quando conseguir explicar o que fez.
+6. **Desafio individual:** faça, confira em **Como saber se deu certo** e entregue (cole o código ou descreva). Só então a **solução esperada** aparece ao lado.
+7. **Aprofundar:** situação real, erros comuns e links.
+8. **Concluir aula:** só quando conseguir explicar o que fez.
 
 Há dois ritmos, escolhidos no alto da aula: **Rápido** (o essencial; o resto fica em Aprofundar) e **Completo** (todas as seções). Os tempos mostrados são estimativas.
 
+### Pratique na tela
+As aulas de JavaScript essencial, eventos de formulário, validações, eventos de processo e dataset customizado têm um editor: escreva o código, clique em **Executar** e compare o obtido com o esperado. É uma **simulação** no navegador; passar nela não dispensa testar no Fluig.
+
 ### Uma rotina que funciona
 - **Sessões curtas e frequentes:** uma ou duas aulas por dia valem mais que uma maratona.
-- **Tente antes de ver a resposta:** abra as dicas uma de cada vez e a resolução só no fim. Entregar o desafio sem ajuda rende mais XP.
+- **Tente antes de ver a resposta:** abra as dicas uma de cada vez. A solução abre depois da entrega; em **Travei, quero ver** ela abre antes, e o desafio conta como feito com ajuda (menos XP).
 - **Anote com as suas palavras** no caderno da aula.
 - **Favorite** o que vai consultar de novo.
 - **Revise o que ficou para trás** na tela **O que falta**.

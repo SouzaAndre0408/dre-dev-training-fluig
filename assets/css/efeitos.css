@@ -269,3 +269,21 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 /* campo de anotações do exercício guiado */
 .guided-note { margin-top: var(--s3); }
 .guided-note label { display: block; font-weight: 600; }
+
+/* prática: testes, solução liberada e editor */
+.testes { margin-bottom: var(--s3); }
+.entrega { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin: var(--s2) 0; }
+.entrega.com-solucao { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.entrega label, .lab label, .lab-titulo { display: block; font-weight: 600; margin: 0; }
+.solucao { min-width: 0; }
+.solucao h3 { margin-top: 0; }
+textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .86rem; line-height: 1.6; tab-size: 4; white-space: pre; overflow: auto; }
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s3); align-items: start; }
+.lab-grid > div { min-width: 0; }
+.lab-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
+.lab-casos { list-style: none; padding: 0; margin: var(--s1) 0; display: grid; gap: var(--s2); }
+.lab-casos li { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-left-width: 4px; border-radius: 10px; padding: var(--s2); display: grid; gap: .2rem; }
+.lab-casos li.ok { border-left-color: #22c55e; }
+.lab-casos li.bad { border-left-color: #ef4444; }
+.lab-casos code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-casos .obtido:empty { display: none; }

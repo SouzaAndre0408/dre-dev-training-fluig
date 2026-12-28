@@ -22,7 +22,7 @@
     if (!quick) return bar + parts.filter(has).map(box).join('');
     var main = parts.filter(function (p) { return has(p) && p[2]; }).map(box).join('');
     var extra = parts.filter(function (p) { return has(p) && !p[2]; }).map(box).join('');
-    return bar + main + '<details class="deeper"' + (deeperOpen ? ' open' : '') + '><summary>Aprofundar: situação real, desafio, erros comuns, anotações e links</summary>' + extra + '</details>';
+    return bar + main + '<details class="deeper"' + (deeperOpen ? ' open' : '') + '><summary>Aprofundar: situação real, erros comuns, anotações e links</summary>' + extra + '</details>';
   }
   var deeperOpen = false;
   var REPO = 'https://github.com/SouzaAndre0408/dre-dev-training-fluig';
@@ -60,12 +60,7 @@
       var key = id + '.' + k;
       return '<li><label><input type="checkbox" data-input="check" data-key="' + key + '"' + (s.checks[key] ? ' checked' : '') + '><span>' + c + '</span></label></li>';
     }).join('');
-    var ch = l.challenge, saved = s.challenge[id];
-    var challenge = '<p>' + ch.text + '</p>' + ch.hints.map(function (h, k) { return '<details data-help="' + id + '"><summary>Dica ' + (k + 1) + '</summary><p>' + h + '</p></details>'; }).join('') +
-      '<details data-help="' + id + '" class="solution"><summary>Resolução comentada (tente antes!)</summary>' + ch.solution + '</details>' +
-      '<label for="ch">O que você fez no ambiente, o que testou e o que aconteceu</label><textarea id="ch" rows="4" data-input="challenge-draft" data-key="' + id + '">' + E((saved && saved.text) || s.checks['draft.' + id] || '') + '</textarea>' +
-      (saved ? '<p class="callout ok">✓ Desafio registrado' + (saved.noHelp ? ' sem ajuda' : '') + '</p><button type="button" class="btn" data-action="challenge-undo">Reabrir</button>'
-        : '<button type="button" class="btn primary" data-action="challenge-done">Registrar desafio feito</button> <small class="hint">mínimo de 40 caracteres</small>');
+    var gab = FA.gabaritos[id];
     var pre = (l.pre || []).map(function (x) { var y = FA.byId(FA.lessons, x); return '<a href="#/aula/' + x + '">' + E(y.title) + '</a>'; }).join(', ') || 'nenhum';
     var isDone = !!s.done[id];
     return '<article class="lesson" data-lesson="' + id + '">' +
@@ -81,10 +76,12 @@
         ['Situação real', l.example, 0],
         ['Código comentado', (l.code || []).map(function (c, k) { return codeDoc(c, id, k); }).join(''), 1],
         ['Onde e como pesquisar', l.research, 0],
+        ['Pratique na tela', FA.pratica.laboratorio(l, s), 1],
         ['Exercício guiado no LAB', '<ol class="guided">' + l.guided.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol>' +
+          '<p class="callout ok"><strong>Deu certo quando:</strong> ' + gab.ok + '</p>' +
           '<div class="guided-note"><label for="gd">Suas anotações do exercício</label><textarea id="gd" rows="5" data-input="guided-note" data-key="' + id + '" placeholder="Escreva aqui o que você fez, o que encontrou e as dúvidas que ficaram.">' + E(s.checks['guided.' + id] || '') + '</textarea>' +
           '<small class="hint">Salva sozinho enquanto você digita. Não anote senhas nem dados pessoais.</small></div>', 1],
-        ['Desafio individual', challenge, 0],
+        ['Desafio individual', FA.pratica.desafio(l, s), 1],
         ['Fixação', FA.quizzes.render(l.quiz, id, s.drafts[id] || (s.quiz[id] || {}).answers) + (s.quiz[id] ? '<p class="hint">Melhor resultado: ' + s.quiz[id].best + '% em ' + s.quiz[id].tries + ' tentativa(s).</p>' : ''), 1],
         ['Checklist: eu já sei', '<ul class="checks">' + checks + '</ul>', 0],
         ['Erros comuns deste assunto', FA.errosDe(l.mod), 0],
@@ -216,13 +213,27 @@
     },
     'challenge-done': function (btn) {
       var id = lessonId(btn), text = $('#ch').value.trim();
-      if (text.length < 40) { FA.toast('Descreva o que você fez e testou (mínimo 40 caracteres).', 'err'); $('#ch').focus(); return; }
-      var noHelp = !helped[id] && !st().checks['help.' + id];
+      if (FA.gabaritos[id].tests.some(function (_, k) { return !st().checks['test.' + id + '.' + k]; })) { FA.toast('Marque todos os testes que passaram. Se algum não passa, use as dicas.', 'err'); $('.testes input', main).focus(); return; }
+      if (text.length < 40) { FA.toast('Cole o código ou descreva o que fez (mínimo 40 caracteres).', 'err'); $('#ch').focus(); return; }
+      var visto = st().checks['seen.' + id];
+      var noHelp = visto ? visto === 'sem' : !helped[id] && !st().checks['help.' + id];
+      st().checks['seen.' + id] = noHelp ? 'sem' : 'com';
       st().challenge[id] = { text: text, date: new Date().toISOString(), noHelp: noHelp };
       S.log('Desafio registrado: ' + FA.byId(FA.lessons, id).title); S.save(); FA.render(true); G.confetti(); announceAchievements();
     },
+    'challenge-peek': function (btn) {
+      if (!btn.getAttribute('data-confirm')) { btn.setAttribute('data-confirm', '1'); btn.textContent = 'Confirmar: ver a solução (conta como com ajuda)'; return; }
+      var id = lessonId(btn);
+      st().checks['peek.' + id] = true; st().checks['help.' + id] = true; st().checks['seen.' + id] = 'com'; S.save(); FA.render(true);
+    },
+    'lab-run': function (btn) { FA.pratica.executar(FA.byId(FA.lessons, lessonId(btn)), btn.closest('.lab')); },
+    'lab-reset': function (btn) {
+      if (!confirm('Apagar o seu código e voltar ao ponto de partida?')) return;
+      delete st().checks['run.' + lessonId(btn)]; S.save(); FA.render(true);
+    },
     'challenge-undo': function (btn) {
       var id = lessonId(btn);
+      st().checks['seen.' + id] = st().challenge[id].noHelp ? 'sem' : 'com';
       st().checks['draft.' + id] = st().challenge[id].text; delete st().challenge[id]; S.save(); FA.render(true);
     },
     'note-new': function (btn) {
@@ -321,10 +332,12 @@
     var t = e.target, kind = t.getAttribute('data-input'), key = t.getAttribute('data-key');
     if (kind === 'note') FA.notes.update(t.closest('[data-note]').getAttribute('data-note'), t.value);
     else if (kind === 'guided-note') { if (t.value) st().checks['guided.' + key] = t.value; else delete st().checks['guided.' + key]; S.save(); }
+    else if (kind === 'run-code') { st().checks['run.' + key] = t.value; S.save(); }
     else if (kind === 'challenge-draft') { if (!st().challenge[key]) { st().checks['draft.' + key] = t.value; S.save(); } else {
       st().challenge[key].text = t.value;
       if (t.value.trim().length < 40) {
         st().checks['draft.' + key] = t.value; delete st().challenge[key];
+        st().checks['seen.' + key] = st().checks['seen.' + key] || 'com';
         voltarBotao('challenge-undo', 'challenge-done', 'Registrar desafio feito', 'Desafio reaberto: o relato ficou com menos de 40 caracteres.');
       }
       S.save();
@@ -421,6 +434,12 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
     if (e.key === 'Escape') menu(false);
+    var el = e.target;
+    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && el.classList && el.classList.contains('code-input')) {
+      e.preventDefault();
+      el.setRangeText('    ', el.selectionStart, el.selectionEnd, 'end');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   });
   $('.skip').addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
   /* ---------- onde você parou ---------- */
