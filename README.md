@@ -146,6 +146,7 @@ Concluir aula: 10 · passar no questionário: 40 · desafio: 60 (+20 sem ajuda) 
 
 - **Achou um erro?** No fim de cada aula há o botão **Encontrou um erro?**, que abre um aviso no GitHub.
 - **Antes de enviar mudanças**, rode `node tools/validar.js`. Para o git conferir sozinho antes de cada envio: `git config core.hooksPath .githooks`. O GitHub também roda a validação a cada envio.
+- **Testar no Fluig:** `node tools/gerar-autoteste.js` gera `tools/ds_academy_autoteste.js`, um dataset que roda as soluções de servidor dentro do Fluig, com imitações. Use só em um servidor de testes seu; ele não substitui o teste com formulário e processo reais.
 
 Site estático: HTML, CSS e JavaScript, sem build e sem dependências.
 
