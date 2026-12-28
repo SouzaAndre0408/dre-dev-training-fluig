@@ -9,7 +9,8 @@
     var prelude = 'var __g = __globais || {};' +
       'function getValue(k) { return __g[k] === undefined ? null : __g[k]; }' +
       'var log = { info: function () {}, warn: function () {}, error: function () {}, debug: function () {} };';
-    var texto = function (v) { return v === undefined ? 'undefined' : typeof v === 'string' ? v : JSON.stringify(v); };
+    /* toLocaleString e Intl usam espaço não separável ("R$\u00a05,50"): na tela é igual ao espaço comum */
+    var texto = function (v) { return v === undefined ? 'undefined' : typeof v === 'string' ? v.replace(/[\u00a0\u202f]/g, ' ') : JSON.stringify(v); };
     dados.cases.forEach(function (c) {
       try {
         var fn = new Function('__globais', prelude + '\n' + dados.setup + '\n' + dados.code + '\n;' + c.run);
@@ -76,6 +77,7 @@
       var certos = res.casos.filter(function (c) { return c.ok; }).length;
       var msg = certos === res.casos.length ? 'Todos os ' + certos + ' casos passaram. Agora teste no LAB.' : certos + ' de ' + res.casos.length + ' casos passaram.';
       if (r.server && P.usaES6(code)) msg += ' Atenção: há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.';
+      if (r.server && /\.toLocaleString\s*\(|\bIntl\./.test(code)) msg += ' Atenção: toLocaleString com “pt-BR” funciona no navegador, mas no servidor do Fluig (Rhino) pode não formatar. Em evento ou dataset, monte o texto como no modelo.';
       status.textContent = msg;
       if (certos === res.casos.length) FA.game.sound('small');
     });

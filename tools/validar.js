@@ -59,6 +59,8 @@ for (const l of FA.lessons) {
   if (FA.pratica.avaliar({ code: g.run.starter, setup: g.run.setup, cases: g.run.cases }).every(r => r.ok)) P.push(l.id + ': o ponto de partida já passa em tudo');
   if (g.run.server && (FA.pratica.usaES6(g.run.starter) || FA.pratica.usaES6(g.model))) P.push(l.id + ': ES6 em código de servidor');
 }
+// espaço não separável do toLocaleString não pode contar como erro
+if (!FA.pratica.avaliar({ code: '', setup: '', cases: [{ run: 'return "R$\\u00a05,50";', expect: 'R$ 5,50' }] })[0].ok) P.push('pratica: espaço não separável reprovando resposta certa');
 for (const id of Object.keys(FA.gabaritos)) if (!FA.byId(FA.lessons, id)) P.push('gabarito sem aula: ' + id);
 
 // 3. links internos e imagens citadas
