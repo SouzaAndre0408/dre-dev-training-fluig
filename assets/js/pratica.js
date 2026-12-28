@@ -46,16 +46,55 @@
 
   var mostra = function (v) { return v === '' ? '(vazio)' : String(v); };
 
+  /* ---------- editor com cara de VS Code ----------
+     O texto é digitado em um textarea transparente; atrás dele um <pre> mostra o mesmo texto colorido. */
+  var ARQUIVOS = { j04: 'util-numero.js', j07: 'enableFields.js', j08: 'validateForm.js', j12: 'beforeTaskSave.js', p01: 'ds_prazos.js' };
+  var colorir = function (code) { return FA.highlight(code, 'js') + '\n '; };
+  var numeros = function (code) { return code.split('\n').map(function (_, i) { return i + 1; }).join('\n'); };
+  function editor(id, arquivo, code) {
+    return '<div class="vsc"><div class="vsc-tabs"><span class="vsc-tab"><b aria-hidden="true">JS</b>' + arquivo + '</span></div>' +
+      '<div class="vsc-body"><pre class="vsc-nums" aria-hidden="true">' + numeros(code) + '</pre><div class="vsc-area">' +
+      '<pre class="vsc-hl" aria-hidden="true">' + colorir(code) + '</pre>' +
+      '<textarea id="lab" class="code-input vsc-input" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-input="run-code" data-key="' + id + '">' + E(code) + '</textarea></div></div>' +
+      '<div class="vsc-status" aria-hidden="true"><span class="vsc-pos">Ln 1, Col 1</span><span>Espaços: 4</span><span>UTF-8</span><span>JavaScript (ES5)</span></div></div>';
+  }
+  function posicao(t) {
+    var antes = t.value.slice(0, t.selectionStart).split('\n');
+    t.closest('.vsc').querySelector('.vsc-pos').textContent = 'Ln ' + antes.length + ', Col ' + (antes[antes.length - 1].length + 1);
+  }
+  var doEditor = function (e) { return e.target.classList && e.target.classList.contains('vsc-input'); };
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('input', function (e) {
+      if (!doEditor(e)) return;
+      var t = e.target, box = t.closest('.vsc');
+      box.querySelector('.vsc-hl').innerHTML = colorir(t.value);
+      box.querySelector('.vsc-nums').textContent = numeros(t.value);
+      posicao(t);
+    });
+    ['keyup', 'click', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (doEditor(e)) posicao(e.target); }); });
+    /* o textarea acompanha o tamanho do texto; quem rola é a caixa de fora */
+    document.addEventListener('scroll', function (e) { if (doEditor(e)) e.target.scrollTop = e.target.scrollLeft = 0; }, true);
+    document.addEventListener('keydown', function (e) {
+      if (!doEditor(e) || e.key !== 'Enter' || e.altKey || e.shiftKey) return;
+      var t = e.target;
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) { t.closest('.lab').querySelector('[data-action="lab-run"]').click(); return; }
+      var linha = t.value.slice(0, t.selectionStart).split('\n').pop();
+      var recuo = /^ */.exec(linha)[0] + (/[{[(]\s*$/.test(linha) ? '    ' : '');
+      t.setRangeText('\n' + recuo, t.selectionStart, t.selectionEnd, 'end');
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
   /* ---------- exercício na tela ---------- */
   P.laboratorio = function (l, s) {
     var g = FA.gabaritos[l.id], r = g && g.run;
     if (!r) return '';
     var key = 'run.' + l.id, code = s.checks[key] !== undefined ? s.checks[key] : r.starter;
     return '<div class="lab"><p>' + r.intro + '</p>' +
-      '<div class="lab-grid"><div><label for="lab">Seu código</label>' +
-      '<textarea id="lab" class="code-input" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-input="run-code" data-key="' + l.id + '">' + E(code) + '</textarea>' +
+      '<div class="lab-grid"><div><label for="lab">Seu código</label>' + editor(l.id, ARQUIVOS[l.id] || 'exercicio.js', code) +
       '<div class="lab-actions"><button type="button" class="btn primary" data-action="lab-run">▶ Executar</button> <button type="button" class="btn" data-action="lab-reset">Recomeçar</button></div>' +
-      '<small class="hint">Tab recua a linha; Shift+Tab sai do campo. Não cole código de cliente nem dados reais: o texto é salvo no seu progresso.</small></div>' +
+      '<small class="hint">Tab recua a linha; Shift+Tab sai do campo; Ctrl+Enter executa. Não cole código de cliente nem dados reais: o texto é salvo no seu progresso.</small></div>' +
       '<div><p class="lab-titulo" id="labRes">Resultado esperado</p><ul class="lab-casos" aria-labelledby="labRes">' + r.cases.map(function (c) {
         return '<li><strong>' + E(c.nome) + '</strong><span>esperado: <code>' + E(mostra(c.expect)) + '</code></span><span class="obtido"></span></li>';
       }).join('') + '</ul><p class="lab-status" role="status"></p></div></div>' +
