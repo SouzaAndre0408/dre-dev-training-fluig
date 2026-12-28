@@ -226,7 +226,14 @@
       var id = lessonId(btn);
       st().checks['peek.' + id] = true; st().checks['help.' + id] = true; st().checks['seen.' + id] = 'com'; S.save(); FA.render(true);
     },
-    'lab-run': function (btn) { FA.pratica.executar(FA.byId(FA.lessons, lessonId(btn)), btn.closest('.lab')); },
+    'lab-run': function (btn) {
+      var id = lessonId(btn), box = btn.closest('.lab');
+      FA.pratica.executar(FA.byId(FA.lessons, id), box, box.querySelector('.code-input').value, FA.gabaritos[id].run.cases);
+    },
+    'ch-run': function (btn) {
+      var id = lessonId(btn);
+      FA.pratica.executar(FA.byId(FA.lessons, id), btn.closest('.conferir'), $('#ch').value, FA.pratica.casosDaEntrega(id));
+    },
     'lab-reset': function (btn) {
       if (!confirm('Apagar o seu código e voltar ao ponto de partida?')) return;
       delete st().checks['run.' + lessonId(btn)]; S.save(); FA.render(true);

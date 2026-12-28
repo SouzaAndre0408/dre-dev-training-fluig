@@ -56,6 +56,7 @@ for (const l of FA.lessons) {
   }
   if (!g.run) continue;
   FA.pratica.avaliar({ code: g.model, setup: g.run.setup, cases: g.run.cases }).forEach((r, i) => { if (!r.ok) P.push(l.id + ' modelo falha em "' + g.run.cases[i].nome + '": ' + r.got); });
+  FA.pratica.avaliar({ code: g.model, setup: g.run.setup, cases: FA.pratica.casosDaEntrega(l.id) }).forEach((r, i) => { if (!r.ok) P.push(l.id + ' modelo falha na conferência da entrega, caso ' + (i + 1) + ': ' + r.got); });
   if (FA.pratica.avaliar({ code: g.run.starter, setup: g.run.setup, cases: g.run.cases }).every(r => r.ok)) P.push(l.id + ': o ponto de partida já passa em tudo');
   if (g.run.server && (FA.pratica.usaES6(g.run.starter) || FA.pratica.usaES6(g.model))) P.push(l.id + ': ES6 em código de servidor');
 }

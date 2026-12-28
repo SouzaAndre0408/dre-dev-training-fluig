@@ -86,6 +86,18 @@
     });
   }
 
+  var lista = function (casos) {
+    return '<ul class="lab-casos">' + casos.map(function (c) {
+      return '<li><strong>' + E(c.nome) + '</strong><span>esperado: <code>' + E(mostra(c.expect)) + '</code></span><span class="obtido"></span></li>';
+    }).join('') + '</ul><p class="lab-status" role="status"></p>';
+  };
+  /* na entrega o código é livre: alguns exercícios conferem o conteúdo, não o texto exato */
+  P.casosDaEntrega = function (id) { var r = FA.gabaritos[id].run; return r.entrega || r.cases; };
+  function conferir(l) {
+    return '<div class="conferir"><button type="button" class="btn" data-action="ch-run">▶ Conferir meu código</button>' +
+      '<small class="hint">Cole a função completa. A conferência é uma simulação; teste também no LAB.</small>' + lista(P.casosDaEntrega(l.id)) + '</div>';
+  }
+
   /* ---------- exercício na tela ---------- */
   P.laboratorio = function (l, s) {
     var g = FA.gabaritos[l.id], r = g && g.run;
@@ -95,17 +107,15 @@
       '<div class="lab-grid"><div><label for="lab">Seu código</label>' + editor(l.id, ARQUIVOS[l.id] || 'exercicio.js', code) +
       '<div class="lab-actions"><button type="button" class="btn primary" data-action="lab-run">▶ Executar</button> <button type="button" class="btn" data-action="lab-reset">Recomeçar</button></div>' +
       '<small class="hint">Tab recua a linha; Shift+Tab sai do campo; Ctrl+Enter executa. Não cole código de cliente nem dados reais: o texto é salvo no seu progresso.</small></div>' +
-      '<div><p class="lab-titulo" id="labRes">Resultado esperado</p><ul class="lab-casos" aria-labelledby="labRes">' + r.cases.map(function (c) {
-        return '<li><strong>' + E(c.nome) + '</strong><span>esperado: <code>' + E(mostra(c.expect)) + '</code></span><span class="obtido"></span></li>';
-      }).join('') + '</ul><p class="lab-status" role="status"></p></div></div>' +
+      '<div><p class="lab-titulo">Resultado esperado</p>' + lista(r.cases) + '</div></div>' +
       '<p class="hint">Isto é uma <strong>simulação</strong> no navegador, não é o Fluig. Passar aqui não dispensa testar no LAB.</p></div>';
   };
 
-  P.executar = function (l, box) {
-    var r = FA.gabaritos[l.id].run, code = box.querySelector('.code-input').value;
+  P.executar = function (l, box, code, casos) {
+    var r = FA.gabaritos[l.id].run;
     var status = box.querySelector('.lab-status'), itens = box.querySelectorAll('.lab-casos li');
     status.textContent = 'Executando…';
-    rodar({ code: code, setup: r.setup, cases: r.cases }, function (res) {
+    rodar({ code: code, setup: r.setup, cases: casos }, function (res) {
       if (!box.isConnected) return;
       itens.forEach(function (li, i) {
         var c = res.casos && res.casos[i];
@@ -147,7 +157,7 @@
       '<div class="entrega' + (livre ? ' com-solucao' : '') + '"><div>' +
       '<label for="ch">Sua entrega: cole o código ou descreva o que configurou e o que aconteceu</label>' +
       '<textarea id="ch" class="code-input" rows="10" spellcheck="false" data-input="challenge-draft" data-key="' + id + '">' + E(texto) + '</textarea>' +
-      '<small class="hint">Sem senhas, dados reais ou código de cliente.</small></div>' +
+      '<small class="hint">Sem senhas, dados reais ou código de cliente.</small>' + (g.run ? conferir(l) : '') + '</div>' +
       (livre ? solucao(l, g) : '') + '</div>' +
       (saved ? '<p class="callout ok">✓ Desafio registrado' + (saved.noHelp ? ' sem ajuda' : '') + '</p><button type="button" class="btn" data-action="challenge-undo">Reabrir</button>'
         : '<div class="lab-actions"><button type="button" class="btn primary" data-action="challenge-done">' + (livre ? 'Registrar desafio feito' : 'Entregar e ver a solução') + '</button>' +

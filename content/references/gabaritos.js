@@ -22,8 +22,8 @@
     '<div class="panel panel-default">\n  <div class="panel-heading"><h3 class="panel-title">Entrega</h3></div>\n  <div class="panel-body">\n    <div class="row">\n      <div class="form-group col-md-4">\n        <label for="dataEntrega">Data desejada</label>\n        <input type="date" class="form-control" id="dataEntrega" name="dataEntrega">\n      </div>\n      <div class="form-group col-md-8">\n        <label for="localEntrega">Local</label>\n        <input type="text" class="form-control" id="localEntrega" name="localEntrega">\n      </div>\n    </div>\n  </div>\n</div>', 'html');
   def('j04', 'No Console, <code>"10" + 5</code> dá <code>"105"</code> e <code>Number("10") + 5</code> dá <code>15</code>, e você sabe explicar a diferença.',
     ['<code>paraMoeda(0)</code> devolve <code>R$ 0,00</code>', '<code>paraMoeda(5.5)</code> devolve <code>R$ 5,50</code>', '<code>paraMoeda(1000000)</code> devolve <code>R$ 1.000.000,00</code>'],
-    ['<code>paraMoeda</code>: verbo que diz o resultado.', '<code>toFixed(2)</code> garante os centavos; separar antes e depois do ponto evita milhar nos decimais.'],
-    'function paraMoeda(numero) {\n    var partes = Number(numero).toFixed(2).split(".");\n    var inteiro = partes[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");\n    return "R$ " + inteiro + "," + partes[1];\n}');
+    ['<code>paraMoeda</code>: verbo que diz o resultado.', '<code>Intl.NumberFormat</code> já cuida do “R$”, do ponto de milhar e da vírgula.', 'Em evento ou dataset (servidor, Rhino), o <code>Intl</code> pode não funcionar: ali monte o texto com <code>toFixed(2)</code>.'],
+    'function paraMoeda(numero) {\n    var formato = new Intl.NumberFormat("pt-BR", {\n        style: "currency",\n        currency: "BRL"\n    });\n\n    return formato.format(Number(numero) || 0);\n}');
   def('j05', 'O erro proposital apareceu no Console com arquivo e linha, e sumiu depois da correção.',
     ['Anotei a mensagem exata dos dois erros', 'Sei dizer qual veio do servidor e qual do navegador', 'Os dois erros foram corrigidos e testei de novo'],
     ['Registre sempre nesta ordem: <strong>mensagem exata, onde apareceu, causa, correção</strong>.']);
@@ -34,7 +34,7 @@
   def('j07', 'Em cada atividade, só os campos previstos na sua matriz aparecem e podem ser editados.',
     ['Na abertura o campo parecer está escondido', 'Na aprovação ele aparece e pode ser editado', 'Depois da aprovação ele aparece, mas bloqueado'],
     ['<code>displayFields</code> cuida do que <strong>aparece</strong>; <code>enableFields</code> cuida do que <strong>se edita</strong>.', 'Guarde o número da atividade em uma variável com nome: <code>var APROVACAO = 5;</code>'],
-    'function displayFields(form, customHTML) {\n    var APROVACAO = 5; // use o número do seu diagrama\n    var atividade = parseInt(getValue("WKNumState"), 10);\n    var temParecer = String(form.getValue("parecer")) != "";\n    form.setVisibleById("painelAprovacao", atividade == APROVACAO || temParecer);\n}\n\nfunction enableFields(form) {\n    var APROVACAO = 5;\n    var atividade = parseInt(getValue("WKNumState"), 10);\n    form.setEnabled("parecer", atividade == APROVACAO);\n}');
+    'function displayFields(form, customHTML) {\n    var atividade = getValue("WKNumState"); // 5 = aprovação (use o número do seu diagrama)\n    form.setVisibleById("painelAprovacao", atividade == 5 || form.getValue("parecer") != "");\n}\n\nfunction enableFields(form) {\n    form.setEnabled("parecer", getValue("WKNumState") == 5);\n}');
   def('j08', 'O envio é bloqueado com mensagem clara nos cenários errados, mesmo que você altere o HTML pelo F12.',
     ['Urgência alta sem data: não envia', 'Urgência alta com data de ontem: não envia', 'Urgência alta com a data de hoje: envia', 'Urgência baixa sem data: envia'],
     ['Evento <code>validateForm(form)</code>: a regra fica no servidor.', 'Bloqueie com <code>throw</code> e uma mensagem que diz o que fazer.', 'Datas no formato <code>yyyy-MM-dd</code> podem ser comparadas como texto.'],
@@ -169,6 +169,10 @@
   G.j12.run = {
     intro: 'Escreva o <code>beforeTaskSave</code>: acrescente ao campo <code>historico</code> uma linha <code>data | usuario | decisao | parecer</code>, sem apagar as anteriores. Sem decisão, não grave nada. Formate a data com <code>SimpleDateFormat</code> (na simulação ela devolve 2026-05-10).',
     server: true,
+    entrega: [
+      { nome: 'Uma decisão gera uma linha completa', run: 'card = { decisao: "aprovado", parecer: "de acordo" }; beforeTaskSave(); var h = String(card.historico || ""); var falta = [["data", "2026"], ["pessoa", "maria"], ["decisão", "aprovado"], ["parecer", "de acordo"]].filter(function (p) { return h.indexOf(p[1]) < 0; }).map(function (p) { return p[0]; }); return falta.length ? "falta: " + falta.join(", ") : "completa";', expect: 'completa', global: { WKUser: 'maria' } },
+      { nome: 'A linha anterior continua lá', run: 'card = { historico: "linha antiga", decisao: "aprovado", parecer: "ok" }; beforeTaskSave(); return String(card.historico).indexOf("linha antiga") >= 0 ? "mantida" : "apagada";', expect: 'mantida', global: { WKUser: 'maria' } }
+    ],
     starter: 'function beforeTaskSave(colleagueId, nextSequenceId, userList) {\n    var atual = String(hAPI.getCardValue("historico") || "");\n\n}',
     setup: hoje + 'var card = {}; var hAPI = { getCardValue: function (n) { return card[n] === undefined ? "" : card[n]; }, setCardValue: function (n, v) { card[n] = v; } };',
     cases: [
@@ -180,6 +184,10 @@
   G.p01.run = {
     intro: 'Crie o <code>createDataset</code> com as colunas <code>URGENCIA</code> e <code>DIAS</code> e três linhas: baixa 5, media 3, alta 1.',
     server: true,
+    entrega: [
+      { nome: 'Colunas URGENCIA e DIAS', run: 'var c = createDataset().colunas; return c.indexOf("URGENCIA") >= 0 && c.indexOf("DIAS") >= 0 ? "presentes" : "colunas: " + c.join(",");', expect: 'presentes' },
+      { nome: 'Uma linha por urgência (3)', run: 'return createDataset().linhas.length;', expect: 3 }
+    ],
     starter: 'function createDataset(fields, constraints, sortFields) {\n    var dataset = DatasetBuilder.newDataset();\n\n    return dataset;\n}',
     setup: 'var DatasetBuilder = { newDataset: function () { var c = [], r = []; return { colunas: c, linhas: r, addColumn: function (n) { c.push(String(n)); }, addRow: function (l) { r.push(l.map(String)); } }; } };',
     cases: [

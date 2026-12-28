@@ -310,3 +310,5 @@ textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, mono
 .vsc .vsc-hl .t-api { color: #4ec9b0; }
 .vsc-status { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1.1rem; padding: .2rem .8rem; background: #007acc; color: #fff; font-size: .75rem; }
 .vsc-status .vsc-pos { margin-right: auto; }
+.conferir { margin-top: var(--s3); }
+.conferir .hint { display: block; margin-top: var(--s1); }
