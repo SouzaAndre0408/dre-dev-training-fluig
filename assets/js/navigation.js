@@ -102,6 +102,11 @@
       '<p>' + (next ? 'Próxima: <strong>' + E(next.title) + '</strong> · ' + (s.prefs.mode === 'completo' ? next.min : Math.max(15, Math.round(next.min * 0.4 / 5) * 5)) + ' min' : 'Todas as aulas foram concluídas.') + '</p>' +
       '<a class="btn primary big" href="' + (next ? '#/aula/' + next.id : '#/projetos') + '">CONTINUAR APRENDENDO →</a></div>' +
       '<div class="orbita" role="img" aria-label="Progresso geral ' + pc + '%"><i></i><i></i>' + FA.ring(pc, 'giga', '<b>' + pc + '%</b><small>' + all + ' de ' + total + ' aulas</small>') + '</div></section>' +
+      /* o que se usa todo dia vem antes dos números e gráficos */
+      '<div class="grid retomar">' +
+      card('a', 'pin', 'Continue de onde parou', last ? '<ul class="list">' + lessonLink(last) + '</ul>' : vazio('pin', 'Você ainda não abriu nenhuma aula.')) +
+      card('b', 'rocket', 'Próximas etapas', '<ul class="list">' + upcoming.map(function (l) { return lessonLink(l); }).join('') + '</ul>', '#/trilha') +
+      '</div>' +
       '<div class="stats">' + stat('a', 'check', all, '/' + total, 'aulas concluídas', pc) + stat('b', 'code', ex, '', 'exercícios feitos', null) + stat('c', 'puzzle', proj, '/' + FA.projects.length, 'projetos', P.pct(proj, FA.projects.length)) +
       stat('d', 'trophy', got.length, '/' + G.list.length, 'conquistas', P.pct(got.length, G.list.length)) + (P.hours() >= 0.05 ? '<div class="stat s-e"><span class="s-ico">' + FA.icon('bolt') + '</span><strong>' + P.hours().toFixed(1).replace('.', ',') + ' h</strong><span class="s-nome">de estudo ativo</span></div>' : '') + '</div>' +
       '<div class="analise">' + ritmo(s.done) + raioX() + '</div>' +
@@ -111,8 +116,6 @@
           FA.modules.filter(function (m) { return m.level === v.id; }).map(function (m) { var q = P.module(m.id); return '<li class="' + (q.done === q.total ? 'ok' : '') + '"><span>' + FA.icon(q.done === q.total ? 'check' : 'circle') + E(m.title) + '</span><span class="qtd">' + q.done + '/' + q.total + '</span></li>'; }).join('') +
           '</ul><a class="btn" href="#/nivel/' + v.id + '">Abrir nível</a></article>';
       }).join('') + '</section><div class="grid">' +
-      card('a', 'pin', 'Continue de onde parou', last ? '<ul class="list">' + lessonLink(last) + '</ul>' : vazio('pin', 'Você ainda não abriu nenhuma aula.')) +
-      card('b', 'rocket', 'Próximas etapas', '<ul class="list">' + upcoming.map(function (l) { return lessonLink(l); }).join('') + '</ul>', '#/trilha') +
       card('c', 'target', 'Desafios disponíveis', challenges.length ? '<ul class="list">' + challenges.map(function (l) { return lessonLink(l); }).join('') + '</ul>' : vazio('target', 'Conclua uma aula para liberar desafios aqui.'), '#/avaliacoes') +
       card('d', 'notebook', 'Últimas anotações', notes.length ? '<ul class="list">' + notes.map(function (n) { return '<li><a class="row" href="#/aula/' + E(n.lesson) + '"><span class="grow">' + E(n.text.slice(0, 90)) + '<small>' + date(n.updated) + '</small></span></a></li>'; }).join('') + '</ul>' : vazio('notebook', 'Suas anotações aparecem aqui.'), '#/caderno') +
       card('e', 'star', 'Favoritos', favs.length ? '<ul class="list">' + favs.map(function (l) { return lessonLink(l); }).join('') + '</ul>' : vazio('star', 'Use ☆ no topo de uma aula.'), '#/favoritos') +

@@ -85,11 +85,12 @@
         ['Checklist: eu já sei', '<ul class="checks">' + checks + '</ul>', 0],
         ['Erros comuns deste assunto', FA.errosDe(l.mod), 0],
         ['Minhas anotações', FA.notes.panel(id), 0],
-        ['Aprenda mais — documentação e aulas complementares', '<ul class="refs">' + l.src.map(FA.linkCard).join('') + '</ul>', 0],
-        ['Próxima etapa', next ? '<p>Em <strong>' + E(next.title) + '</strong> você vai ' + next.goal.charAt(0).toLowerCase() + next.goal.slice(1) + '</p>' : '<p>Você chegou ao fim das aulas. Finalize o <a href="#/projeto/pr3">Projeto 03</a> e a <a href="#/avaliacao/senior">avaliação Sênior</a>.</p>', 1]
+        ['Aprenda mais — documentação e aulas complementares', '<ul class="refs">' + l.src.map(FA.linkCard).join('') + '</ul>', 0]
       ]) +
-      conclusao(l).fim + reportar(l) +
-      '<nav class="pager">' + (prev ? '<a class="btn" href="#/aula/' + prev.id + '">← ' + E(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="btn primary" href="#/aula/' + next.id + '">' + E(next.title) + ' →</a>' : '<span></span>') + '</nav></article>';
+      conclusao(l).fim +
+      /* só depois de concluir: para ninguém pular de aula sem marcar a atual */
+      '<section class="card step depois"><h2>Próxima etapa</h2>' + (next ? '<p>Em <strong>' + E(next.title) + '</strong> você vai ' + next.goal.charAt(0).toLowerCase() + next.goal.slice(1) + '</p>' : '<p>Você chegou ao fim das aulas. Finalize o <a href="#/projeto/pr3">Projeto 03</a> e a <a href="#/avaliacao/senior">avaliação Sênior</a>.</p>') + '</section>' +
+      '<nav class="pager">' + (prev ? '<a class="btn" href="#/aula/' + prev.id + '">← ' + E(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="btn primary" href="#/aula/' + next.id + '">' + E(next.title) + ' →</a>' : '<span></span>') + '</nav>' + reportar(l) + '</article>';
   }
 
   /* ---------- roteador ---------- */
