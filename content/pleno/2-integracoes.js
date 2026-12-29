@@ -4,6 +4,7 @@ FA.module({ id: 'p-integ', level: 'pleno', title: 'Serviços e integrações', d
 
 FA.lesson({
   id: 'p07', mod: 'p-integ', min: 70, diff: 3, pre: ['p02'], title: 'Consumir REST pelo serviço cadastrado',
+  video: FA.D.video('p07', 'Passo a passo desta aula', 'Sem áudio, 43 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Chamar uma API a partir do servidor sem colocar endereço ou credencial no código.',
   explain: '<p>O caminho recomendado: cadastrar o serviço em <strong>Painel de Controle → Serviços</strong> (URL e autenticação ficam lá) e chamá-lo do servidor com <code>fluigAPI.getAuthorizeClientService()</code>. Verifique se o seu LAB permite cadastrar serviços.</p>' + FA.table(['Código HTTP', 'Significa', 'O que fazer'], [['2xx', 'Sucesso', 'Ler o corpo'], ['400 / 422', 'Dado recusado', 'Mostrar o motivo; repetir não resolve'], ['401 / 403', 'Sem autorização', 'Conferir o serviço'], ['404', 'Endereço errado', 'Conferir endpoint'], ['5xx / timeout', 'Falha do outro lado', 'Tentar de novo depois']]),
   visual: D.flow([['Formulário', 'pede dado'], ['Dataset', 'no servidor', 'hl'], ['Serviço cadastrado', 'URL + segredo'], ['API externa', ''], ['Resposta', 'tratada', 'ok']], 'O navegador nunca conhece a credencial.'),
@@ -51,6 +52,7 @@ function createDataset(fields, constraints, sortFields) {
 
 FA.lesson({
   id: 'p08', mod: 'p-integ', min: 65, diff: 3, pre: ['p07'], title: 'Atividade de serviço e tratamento de erros',
+  video: FA.D.video('p08', 'Passo a passo desta aula', 'Sem áudio, 53 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Fazer o processo integrar sozinho, tentar de novo quando faz sentido e não se perder quando falha.',
   explain: '<p>A <strong>atividade de serviço</strong> executa sem usuário. A função se chama <code>servicetaskNN</code>, com <strong>NN igual ao número da atividade</strong>.</p>' + FA.table(['Automatizada (recomendada)', 'Imediata (evitar)'], [['Assíncrona, com tentativas', 'Roda na hora'], ['Esgotadas as tentativas, vai ao evento de captura de erro', 'Falhou, a solicitação fica parada']]),
   visual: D.flow([['Aprovado', ''], ['⚙ Integrar', 'servicetask', 'hl'], ['Sucesso', 'grava número do título', 'ok'], ['Erro técnico', 'repete', 'warn'], ['Esgotou', 'tarefa humana', 'err']], 'Todo caminho termina em um lugar visível.'),
@@ -89,6 +91,7 @@ function servicetask14(attempt, message) {
 
 FA.lesson({
   id: 'p09', mod: 'p-integ', min: 65, diff: 3, pre: ['p07'], title: 'SOAP e banco de dados (JDBC)',
+  video: FA.D.video('p09', 'Passo a passo desta aula', 'Sem áudio, 45 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Reconhecer quando usar SOAP ou SQL e fazer uma consulta segura a banco externo.',
   explain: '<p><strong>SOAP</strong> aparece em sistemas legados: cadastra-se o WSDL em Serviços, o Fluig gera classes, e você chama via <code>ServiceManager</code>. Frase: cadastra, instancia, chama, lê. Com o Protheus, o TDN indica <code>disable.chunking</code>. Para algo novo, prefira REST.</p><p><strong>Banco externo</strong> — regras do TDN:</p><ol><li>Desde a 1.6.5, SELECT enviado por constraint é bloqueado: o SQL fica no dataset.</li><li>Para o banco do Fluig, use <code>AppDS</code>, nunca <code>FluigDS</code>/<code>FluigDSRO</code>.</li><li>Usuário do banco somente leitura.</li></ol><p class="callout warn">Nunca concatene texto do usuário no SQL. Use <code>PreparedStatement</code>.</p>',
   visual: D.cols([['REST', ['JSON, simples', 'Padrão para o novo'], 'ok'], ['SOAP', ['WSDL e classes geradas', 'Sistemas legados'], 'warn'], ['JDBC', ['Leitura direta', 'Acopla ao modelo do banco', 'Só com autorização'], 'err']], 'Ordem de preferência: API do sistema antes do banco dele.'),

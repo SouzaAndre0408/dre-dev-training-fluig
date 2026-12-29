@@ -4,6 +4,7 @@ FA.module({ id: 'p-qual', level: 'pleno', title: 'Widgets, segurança e depuraç
 
 FA.lesson({
   id: 'p10', mod: 'p-qual', min: 70, diff: 3, pre: ['j04', 'j10'], title: 'Widgets com SuperWidget',
+  video: FA.D.video('p10', 'Passo a passo desta aula', 'Sem áudio, 42 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Criar um componente de portal que consulta um dataset e não quebra quando repetido.',
   explain: '<p>Widget é um bloco de página do portal. Tem uma view (<code>view.ftl</code>, FreeMarker), um JavaScript e um CSS. O <code>SuperWidget.extend</code> organiza inicialização e eventos.</p><ul><li><code>${\'${instanceId}\'}</code> torna os ids únicos.</li><li><code>WCMAPI.getServerURL()</code> no lugar de URL fixa.</li><li>CSS sempre prefixado pela classe da widget.</li></ul><p><strong>Use widget</strong> para painéis e atalhos; <strong>use formulário + processo</strong> para pedir e aprovar.</p>',
   visual: D.tree('minhasSolicitacoes/\n└── src/main/\n    ├── resources/\n    │   ├── application.info\n    │   ├── view.ftl\n    │   └── *.properties      (traduções)\n    └── webapp/\n        ├── resources/js/\n        ├── resources/css/\n        └── WEB-INF/', 'Estrutura de um projeto de widget.'),
@@ -38,6 +39,7 @@ var MinhasSol = SuperWidget.extend({
 
 FA.lesson({
   id: 'p11', mod: 'p-qual', min: 55, diff: 2, pre: ['p06'], title: 'Segurança e proteção de dados',
+  video: FA.D.video('p11', 'Passo a passo desta aula', 'Sem áudio, 37 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Revisar um artefato procurando brechas comuns e tratar dado pessoal com cuidado.',
   explain: FA.table(['Risco', 'Exemplo', 'Defesa'], [['Regra só no cliente', 'Alterar valor pelo F12', 'Validar no servidor'], ['Credencial no código', 'Senha no JS', 'Serviço cadastrado'], ['XSS', 'Dado vira HTML', '.text() / escapar'], ['Injeção de SQL', 'Concatenar filtro', 'PreparedStatement'], ['Vazamento', 'CPF em log ou e-mail', 'Minimizar e restringir'], ['Permissão aberta', 'Qualquer um consulta', 'Permissão de dataset/pasta/serviço']]) + '<p><strong>LGPD na prática:</strong> colete só o necessário, mostre só a quem precisa, não use dado real em teste, não coloque dado pessoal em URL.</p>',
   visual: D.flow([['Entrada', 'nunca confie', 'warn'], ['Servidor', 'valida'], ['Armazenamento', 'permissão', 'hl'], ['Saída', 'escapa e minimiza', 'ok']], 'Os quatro pontos de revisão.'),
@@ -76,6 +78,7 @@ $(document).ready(function () {
 
 FA.lesson({
   id: 'p12', mod: 'p-qual', min: 60, diff: 3, pre: ['j05', 'p08'], title: 'Depuração avançada: investigar com evidências',
+  video: FA.D.video('p12', 'Passo a passo desta aula', 'Sem áudio, 32 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Conduzir um incidente do relato à causa raiz e deixar registro.',
   explain: '<p>Roteiro: <strong>coletar</strong> (solicitação, atividade, usuário, hora, mensagem; um ou todos?), <strong>contornar</strong> se urgente, <strong>reproduzir</strong> com usuário comum, <strong>separar</strong> gravação de exibição, <strong>investigar</strong> histórico/atribuição/retorno/log, <strong>corrigir</strong> em homologação, <strong>registrar</strong>.</p><p>Gravação × exibição: o valor está no registro do formulário (dataset)? Se está, o problema é de tela; se não, é de gravação.</p>',
   visual: D.flow([['Valor sumiu?', ''], ['Está no dataset?', 'consulte', 'hl'], ['Sim → exibição', 'displayFields, visibilidade'], ['Não → gravação', 'name, disabled, evento', 'warn']], 'Uma pergunta corta a busca pela metade.'),

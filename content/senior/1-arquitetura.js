@@ -5,6 +5,7 @@ FA.module({ id: 's-ciclo', level: 'senior', title: 'Ciclo de vida e diagnóstico
 
 FA.lesson({
   id: 's01', mod: 's-arq', min: 60, diff: 3, pre: ['p12'], title: 'Arquitetura de soluções: qual recurso usar',
+  video: FA.D.video('s01', 'Passo a passo desta aula', 'Sem áudio, 32 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Transformar uma demanda em componentes Fluig e justificar cada escolha.',
   explain: FA.table(['Preciso de…', 'Recurso', 'Evite quando'], [['Coletar dados e aprovar', 'Formulário + processo', 'É só consulta'], ['Cadastro mantido pelo usuário', 'Formulário sem processo (vira dataset)', 'Volume enorme ou dono é o ERP'], ['Buscar dado externo', 'Dataset + serviço', 'Uma cópia local bastaria'], ['Ação automática no fluxo', 'Atividade de serviço', 'Precisa de decisão humana'], ['Reagir a algo da plataforma', 'Evento global', 'A regra é só de um processo'], ['Painel no portal', 'Widget', 'A Central de Tarefas já resolve'], ['Guardar documento com validade', 'GED (docAPI)', 'É dado estruturado'], ['Outro sistema iniciar processo', 'API REST do Fluig', '—']]) + '<p>Antes de construir: <strong>a plataforma já faz?</strong> A customização mais barata é a que não existe.</p>',
   visual: D.cols([['Apresentação', ['Widget', 'Formulário']], ['Orquestração', ['Processo', 'Gateways', 'Eventos']], ['Dados e integração', ['Datasets', 'Serviços']], ['Sistemas', ['ERP', 'Banco', 'GED']]], 'Camadas: a tela não fala direto com o ERP.'),
@@ -30,6 +31,7 @@ Revisar se:  a alçada passar a existir no ERP.`, e: ['Registra o contexto e as 
 
 FA.lesson({
   id: 's02', mod: 's-arq', min: 65, diff: 3, pre: ['s01', 'p08'], title: 'Integrações resilientes',
+  video: FA.D.video('s02', 'Passo a passo desta aula', 'Sem áudio, 48 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Projetar integrações que suportam queda, repetição e resposta perdida.',
   explain: '<p>Toda integração falha um dia. Projete para isso:</p><ul><li><strong>Timeout</strong> explícito.</li><li><strong>Repetição</strong> só para falha temporária.</li><li><strong>Idempotência</strong>: repetir não duplica.</li><li><strong>Fila humana</strong>: quando desiste, alguém vê e consegue reprocessar.</li><li><strong>Rastreabilidade</strong>: status, mensagem, tentativa e identificador externo gravados.</li><li><strong>Contrato</strong> documentado: campos, tipos e erros.</li></ul><p>Síncrono quando o usuário precisa da resposta para continuar; assíncrono quando pode esperar.</p>',
   visual: D.flow([['PENDENTE', ''], ['ENVIANDO', 'tentativa n'], ['INTEGRADO', 'com id externo', 'ok'], ['ERRO_NEGOCIO', 'corrigir dado', 'warn'], ['ERRO_TECNICO', 'repetir / TI', 'err']], 'Estados explícitos de uma integração.'),
@@ -80,6 +82,7 @@ function montarEnvelope(numeroSolicitacao, dados) {
 
 FA.lesson({
   id: 's03', mod: 's-arq', min: 55, diff: 3, pre: ['s02'], title: 'Desempenho e escala',
+  video: FA.D.video('s03', 'Passo a passo desta aula', 'Sem áudio, 50 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Achar o gargalo medindo e reduzir consultas e volume.',
   explain: '<p>Regra: <strong>meça antes de otimizar</strong>.</p><ul><li>Consultas repetidas no mesmo evento → guarde em variável.</li><li>Consulta dentro de laço → busque uma vez e indexe.</li><li>Zoom sem filtro → filtre e limite na origem.</li><li>Dado que muda pouco → dataset sincronizado.</li><li>Trabalho demorado → atividade de serviço assíncrona.</li><li>Pense no volume de daqui a um ano, não nos 3 registros do teste.</li></ul>',
   visual: D.cols([['N consultas', ['30 itens', '30 idas ao dataset', 'tempo × 30'], 'err'], ['1 consulta', ['busca tudo que precisa', 'monta um mapa', 'consulta em memória'], 'ok']], 'O problema mais comum em validação de pai-filho.'),
@@ -118,6 +121,7 @@ function carregarMapa() {
 
 FA.lesson({
   id: 's04', mod: 's-ciclo', min: 60, diff: 3, pre: ['s01'], title: 'Versionamento, implantação e rollback',
+  video: FA.D.video('s04', 'Passo a passo desta aula', 'Sem áudio, 33 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Publicar com Git, ambientes e um plano de volta.',
   explain: '<p>O servidor não é controle de versão. <strong>Git</strong> guarda eventos, datasets, formulários, widgets e diagramas. Ambientes: <strong>DEV → HOM → PROD</strong>, com aceite do usuário-chave em HOM.</p><p><strong>Rollback</strong> não é “desfazer”: processos já abertos ficam na versão nova, e campos novos já gravados continuam. Planeje: o que volta, o que não volta, e como consertar as solicitações do intervalo.</p><p>Ordem de publicação típica: dados/cadastros → serviços e datasets → formulário → processo → widget → permissões.</p>',
   visual: D.flow([['Branch', ''], ['Revisão', 'outra pessoa'], ['HOM', 'aceite', 'hl'], ['Janela', 'PROD'], ['Acompanhar', 'logs', 'ok'], ['Rollback', 'se preciso', 'warn']], 'Caminho de uma mudança.'),
@@ -144,6 +148,7 @@ O que NÃO volta: solicitações abertas na versão nova → tratar assim: ____`
 
 FA.lesson({
   id: 's05', mod: 's-ciclo', min: 60, diff: 3, pre: ['s04'], title: 'Organização, reutilização, manutenção e limitações',
+  video: FA.D.video('s05', 'Passo a passo desta aula', 'Sem áudio, 40 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Manter o código compreensível apesar das limitações da plataforma.',
   explain: '<p>Limitações que moldam o desenho (confira na sua versão):</p><ul><li>Scripts de eventos não importam uns aos outros: helpers tendem a ser repetidos. Centralize o que puder em <strong>datasets</strong>.</li><li>Rhino/ES5 antes do 2.0.</li><li>Números de atividade mudam no diagrama.</li><li>Formulário novo não atualiza solicitações antigas.</li></ul><p><strong>Convenções</strong>: <code>ds_</code>, <code>wf_</code>, um nome de campo com um significado, constantes no topo, prefixo de log por processo.</p><p><strong>Atualização de plataforma</strong>: inventarie customizações, leia descontinuações, teste em homologação com roteiro de fumaça.</p>',
   visual: D.cols([['Duplicado', ['limite no formulário', 'limite no processo', 'limite na widget', 'um é esquecido'], 'err'], ['Centralizado', ['dataset de configuração', 'todos consultam', 'muda em um lugar'], 'ok']], 'Reutilizar aqui significa centralizar a regra em dados.'),
@@ -183,6 +188,7 @@ function numeroDaAtividade(processo, nome) {
 
 FA.lesson({
   id: 's06', mod: 's-ciclo', min: 65, diff: 3, pre: ['s03', 's05'], title: 'Diagnóstico de problemas complexos e documentação',
+  video: FA.D.video('s06', 'Passo a passo desta aula', 'Sem áudio, 28 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Investigar falhas intermitentes e comunicar causa, impacto e prevenção.',
   explain: '<p>Falha intermitente pede <strong>correlação</strong>, não sorte: junte horário, usuário, solicitação, tentativa e duração. Formule hipóteses, diga o que as refutaria e teste uma por vez. Compare o que funciona com o que não funciona (usuário, versão, dado, horário).</p><p>Feche com um relatório curto <strong>sem culpados</strong>: impacto, linha do tempo, causa raiz, correção, prevenção.</p><p><strong>Entrevista</strong>: responda com situação, tarefa, ação e resultado (STAR), e diga com honestidade o que fez e o que só estudou.</p>',
   visual: D.table(['Hipótese', 'Como refutar', 'Resultado'], [['ERP lento no fechamento', 'Comparar durações por horário', '—'], ['Dado específico quebra o JSON', 'Reenviar o mesmo pedido em HOM', '—'], ['Concorrência duplica', 'Verificar chaves repetidas', '—']], 'Modelo de quadro de hipóteses: monte o seu antes de mexer.'),

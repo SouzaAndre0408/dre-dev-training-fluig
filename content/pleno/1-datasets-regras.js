@@ -5,6 +5,7 @@ FA.module({ id: 'p-regras', level: 'pleno', title: 'Regras de negócio e permiss
 
 FA.lesson({
   id: 'p01', mod: 'p-data', min: 65, diff: 2, pre: ['j10'], title: 'Dataset customizado (createDataset)',
+  video: FA.D.video('p01', 'Passo a passo desta aula', 'Sem áudio, 35 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Escrever um dataset que devolve dados próprios e trata a própria falha.',
   explain: '<p>Um dataset customizado é um arquivo com a função <code>createDataset</code>, executada no servidor. Ele monta colunas e linhas. Quem consome (zoom, widget, evento) não precisa saber de onde os dados vieram: ERP, banco ou uma lista fixa.</p><p><strong>Quando usar:</strong> dados calculados ou externos. <strong>Quando evitar:</strong> um cadastro simples mantido por usuários — um formulário já vira dataset.</p>',
   visual: D.flow([['Consumidor', 'zoom / evento'], ['createDataset', 'seu código', 'hl'], ['Fonte', 'ERP, banco, lista'], ['Linhas', 'colunas + valores', 'ok']], 'O dataset é a fachada entre o Fluig e a fonte.'),
@@ -40,6 +41,7 @@ function createDataset(fields, constraints, sortFields) {
 
 FA.lesson({
   id: 'p02', mod: 'p-data', min: 60, diff: 2, pre: ['p01'], title: 'Constraints, zoom filtrado e desempenho',
+  video: FA.D.video('p02', 'Passo a passo desta aula', 'Sem áudio, 54 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Receber filtros, devolver só o necessário e filtrar um zoom por outro campo.',
   explain: '<p>As <strong>constraints</strong> chegam como lista no <code>createDataset</code>. Se você ignorá-las, o zoom pesquisa e nada muda. Filtre <strong>na origem</strong>: trazer tudo para filtrar depois é lento e pesa no sistema de origem.</p><ul><li><code>fieldName</code> e <code>initialValue</code> são o essencial.</li><li>Ignore campos técnicos como <code>sqlLimit</code>.</li><li>Busca parcial pode vir com <code>%</code>: trate.</li></ul>',
   visual: D.cols([['Ruim', ['Busca 50 mil linhas', 'Filtra em JavaScript', 'Zoom demora'], 'err'], ['Bom', ['Passa o filtro à fonte', 'Limita linhas', 'Zoom responde rápido'], 'ok']], 'Mesmo resultado, custo muito diferente.'),
@@ -96,6 +98,7 @@ function setSelectedZoomItem(item) {
 
 FA.lesson({
   id: 'p13', mod: 'p-data', min: 55, diff: 3, pre: ['p02'], title: 'Filtro no banco: da constraint ao WHERE',
+  video: FA.D.video('p13', 'Passo a passo desta aula', 'Sem áudio, 48 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Transformar constraints em WHERE parametrizado para o banco devolver só o que foi pedido.',
   explain: '<p>Filtrar no formulário, ou com um <code>if</code> depois de ler tudo, funciona na base de teste e <strong>trava quando a tabela cresce</strong>: o banco lê as linhas, a rede transporta e o servidor monta um dataset que quase todo é descartado. O filtro tem de ir <strong>junto com a consulta</strong>.</p><ol><li>Leia cada constraint.</li><li>Aceite só os campos de uma <strong>lista sua</strong>: o nome da coluna nunca vem de fora.</li><li>Monte o <code>WHERE</code> com <code>?</code> e entregue o valor pelo <code>PreparedStatement</code>.</li><li>Limite as linhas com <code>setMaxRows</code>.</li></ol><p class="callout warn">A constraint <strong>não vira SQL sozinha</strong> em dataset customizado. Se o seu código não a ler, ela é ignorada. E nunca concatene o valor no texto do SQL.</p><p>A fonte é uma API REST (Protheus, RM)? A ideia é a mesma: passe o filtro como parâmetro da chamada, em vez de baixar a lista inteira.</p>',
   visual: D.cols([['Filtrar depois', ['SELECT sem WHERE', '200 mil linhas viajam', 'JavaScript descarta quase tudo'], 'err'], ['Filtrar no banco', ['Constraint vira WHERE', 'Só as linhas pedidas', 'setMaxRows limita o resto'], 'ok']], 'O resultado na tela é igual; o trabalho do servidor não.'),
@@ -168,6 +171,7 @@ function montarConsulta(constraints) {
 
 FA.lesson({
   id: 'p03', mod: 'p-data', min: 55, diff: 2, pre: ['p02'], title: 'Configuração fora do código e dataset sincronizado',
+  video: FA.D.video('p03', 'Passo a passo desta aula', 'Sem áudio, 1 min 02 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Tirar parâmetros de negócio do código e saber quando sincronizar um dataset.',
   explain: '<p>Alçada, prazo e grupos mudam. Se estão escritos no código, cada mudança é uma publicação. Coloque-os em um <strong>formulário de parâmetros</strong> (ou dataset de configuração) e leia de lá, com um valor padrão seguro.</p><p>Um dataset <strong>sincronizado</strong> guarda uma cópia no Fluig, atualizada por agendamento (<code>onSync</code>), útil para dados grandes que mudam pouco. Evite quando o dado precisa ser do instante (saldo, limite).</p>' + FA.table(['', 'Sob demanda', 'Sincronizado'], [['Atualidade', 'Do momento', 'Da última sincronização'], ['Depende da origem no ar', 'Sim', 'Não'], ['Uso', 'Saldo, status', 'Cadastros, mobile/offline']]),
   visual: D.flow([['Formulário PARAMETROS', 'chave e valor'], ['Dataset', 'lê a versão ativa', 'hl'], ['Eventos', 'usam o valor'], ['Padrão', 'se faltar', 'warn']], 'Configuração com plano B.'),
@@ -209,6 +213,7 @@ function lerParametro(chave, padrao) {
 
 FA.lesson({
   id: 'p04', mod: 'p-regras', min: 60, diff: 2, pre: ['j12'], title: 'A ordem dos eventos e before × after',
+  video: FA.D.video('p04', 'Passo a passo desta aula', 'Sem áudio, 45 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Escolher o evento certo para cada regra.',
   explain: '<p>Ao enviar uma tarefa, pense em quatro blocos: <strong>entrar, validar, salvar, sair</strong>.</p>' + FA.table(['Bloco (criação com Enviar, segundo o TDN)', 'Eventos'], [['Entrar', 'beforeStateEntry · beforeTaskCreate · afterTaskCreate · afterStateEntry'], ['Validar', 'beforeSendData · validateAvailableStates'], ['Salvar', 'beforeTaskSave · afterTaskSave · beforeTaskComplete · afterTaskComplete'], ['Sair', 'beforeStateLeave · afterStateLeave · afterProcessCreate · onNotify']]) + '<p>Ao apenas <em>Salvar</em>, o fluxo é menor. Confirme a ordem no log do seu LAB: é o melhor exercício desta aula.</p><p class="callout warn">Não coloque consulta pesada em <code>validateAvailableStates</code>: ele roda inclusive ao visualizar.</p>',
   visual: D.cols([['before…', ['Ainda dá para barrar (throw)', 'Alterações persistem', 'Regras obrigatórias'], 'ok'], ['after…', ['Já aconteceu', 'Notificar, registrar', 'Não tentar desfazer'], 'warn']], 'A pergunta certa: “se falhar, quero impedir?”'),
@@ -236,6 +241,7 @@ function beforeTaskSave(colleagueId, nextSequenceId, userList) {
 
 FA.lesson({
   id: 'p05', mod: 'p-regras', min: 60, diff: 2, pre: ['p03', 'p04'], title: 'Alçada, gateways e segregação de funções',
+  video: FA.D.video('p05', 'Passo a passo desta aula', 'Sem áudio, 58 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Calcular no servidor quem precisa aprovar e modelar os desvios sem código escondido.',
   explain: '<p><strong>Alçada</strong>: quem aprova depende do valor ou do tipo. <strong>Segregação de funções</strong>: ninguém aprova o próprio pedido.</p><p>Padrão: um evento <strong>calcula e grava</strong> (ex.: campo <code>nivelAlcada</code>); o gateway apenas <strong>lê</strong>. Assim a regra fica em um lugar e auditável.</p>',
   visual: D.flow([['Total', 'recalculado no servidor'], ['beforeTaskSave', 'grava nivelAlcada', 'hl'], ['◇ Gateway', 'lê o campo', 'warn'], ['Gestor', 'até o limite'], ['Diretoria', 'acima do limite']], 'Calcular em um lugar, decidir no gateway.'),
@@ -282,6 +288,7 @@ function paraNumero(v) {
 
 FA.lesson({
   id: 'p06', mod: 'p-regras', min: 60, diff: 3, pre: ['p05'], title: 'Mecanismo customizado e controle de acesso',
+  video: FA.D.video('p06', 'Passo a passo desta aula', 'Sem áudio, 31 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Atribuir tarefas a partir de dados e proteger informação por permissão.',
   explain: '<p>Quando a regra de “quem aprova” vem de um dado (centro de custo, unidade), use um <strong>mecanismo de atribuição customizado</strong>: a função <code>resolve</code> devolve a lista de responsáveis.</p><p><strong>Controle de acesso</strong> tem camadas: quem inicia o processo, quem recebe a tarefa, quem vê o registro do formulário, quem consulta o dataset. Esconder um botão não é permissão.</p>',
   visual: D.cols([['Conforto (tela)', ['Esconder botão', 'Ocultar painel'], 'warn'], ['Segurança (servidor)', ['Segurança do processo', 'Permissão do formulário/pasta', 'Filtro dentro do dataset'], 'ok']], 'Só a coluna da direita protege.'),
