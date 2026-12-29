@@ -4,7 +4,7 @@ FA.module({ id: 'j-proc', level: 'junior', title: 'Processos e workflow', desc: 
 
 FA.lesson({
   id: 'j11', mod: 'j-proc', min: 70, diff: 2, pre: ['j08'], title: 'BPMN e atribuição de tarefas',
-  video: D.video('j11', 'Passo a passo desta aula', 'Com narração e música, 1 min 02 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j11', 'Passo a passo desta aula', 'Com narração e música, 1 min 18 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Desenhar um processo com aprovação, escolher quem recebe cada tarefa e vincular o formulário.',
   explain: '<p class="callout"><strong>Qual caminho é este:</strong> aqui o processo é desenhado no Eclipse (Fluig Studio) e a condição é escrita em código. Dá para montar um fluxo simples em low code, direto no portal, escolhendo campo, operador e valor em listas: é o <a href="#/projeto/lab">Desafio no LAB</a>.</p>' + FA.table(['Elemento', 'Significa'], [['Evento de início / fim', 'Onde começa e termina'], ['Atividade', 'Alguém faz algo'], ['Gateway exclusivo', 'Segue por um caminho conforme a condição'], ['Atividade de serviço', 'O sistema faz sozinho'], ['Raia', 'Organiza por responsável']]) +
     '<p>O <strong>mecanismo de atribuição</strong> responde “para quem vai a tarefa?”.</p>' + FA.table(['Mecanismo', 'Use quando'], [['Papel ou grupo (pool)', 'Qualquer pessoa de uma equipe pode assumir'], ['Executor de atividade', 'Precisa voltar para quem abriu'], ['Campo de formulário', 'O aprovador foi informado na tela'], ['Usuário fixo', 'Quase nunca: a pessoa sai de férias']]) + '<p class="callout warn">Sem mecanismo, a plataforma considera todos os usuários válidos. Defina sempre.</p>',
@@ -26,7 +26,7 @@ hAPI.getCardValue("decisao") == "aprovado"`, e: ['A condição é uma expressão
 
 FA.lesson({
   id: 'j12', mod: 'j-proc', min: 65, diff: 2, pre: ['j11'], title: 'Eventos de processo e hAPI',
-  video: D.video('j12', 'Passo a passo desta aula', 'Com narração e música, 1 min 21 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j12', 'Passo a passo desta aula', 'Com narração e música, 1 min 37 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Reagir aos momentos do processo e ler/gravar campos com hAPI.',
   explain: '<p>Eventos de processo são funções que a plataforma chama em momentos definidos. No início, domine estes:</p>' + FA.table(['Evento', 'Momento', 'Uso típico'], [['beforeTaskSave', 'Antes de gravar a tarefa', 'Exigir regra, carimbar dados'], ['beforeStateEntry', 'Ao entrar numa atividade', 'Limpar decisão anterior'], ['afterProcessCreate', 'Depois de criar', 'Guardar o número da solicitação']]) +
     '<p><code>before…</code> ainda pode impedir; <code>after…</code> só reage.</p><p>No formulário você usa <code>form</code>; no processo, <code>hAPI</code>.</p>',
@@ -63,7 +63,7 @@ function beforeStateEntry(sequenceId) {
 
 FA.lesson({
   id: 'j13', mod: 'j-proc', min: 55, diff: 2, pre: ['j12'], title: 'Publicar, testar e conferir permissões',
-  video: D.video('j13', 'Passo a passo desta aula', 'Com narração e música, 56 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j13', 'Passo a passo desta aula', 'Com narração e música, 1 min 12 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Liberar um processo com um roteiro de testes e garantir que só quem deve pode iniciar.',
   explain: '<p>Funcionar para você, administrador, não prova nada. Teste com <strong>usuário comum</strong>.</p><ul><li><strong>Quem inicia:</strong> segurança da atividade inicial.</li><li><strong>Quem vê:</strong> mecanismos e permissões.</li><li><strong>Dados:</strong> permissão do formulário e dos datasets.</li></ul><p><strong>Versões:</strong> solicitações abertas continuam na versão em que nasceram. Ao publicar versão nova, pense nas antigas.</p>',
   visual: D.table(['#', 'Cenário', 'Esperado'], [['1', 'Caminho feliz: solicitar → aprovar → entregar', 'Encerra com sucesso'], ['2', 'Reprovar sem parecer', 'Bloqueado com mensagem'], ['3', 'Devolver e reenviar', 'Decisão limpa, histórico mantido'], ['4', 'Usuário sem permissão tenta iniciar', 'Processo não aparece'], ['5', 'Salvar rascunho incompleto', 'Permitido']], 'Roteiro de teste do Projeto 01 (modelo MIT045: cenário e resultado esperado).'),
