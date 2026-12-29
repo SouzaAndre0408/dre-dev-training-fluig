@@ -4,7 +4,7 @@ FA.module({ id: 'j-form', level: 'junior', title: 'Formulários', desc: 'Criar, 
 
 FA.lesson({
   id: 'j06', mod: 'j-form', min: 45, diff: 1, pre: ['j03'], title: 'Formulário: como ele grava e seus modos',
-  video: D.video('j06', 'Passo a passo desta aula', 'Sem áudio, 1 min 22 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j06', 'Passo a passo desta aula', 'Sem áudio, 1 min 04 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Publicar um formulário, entender onde os dados ficam e reagir ao modo em que ele está aberto.',
   explain: '<p>Um formulário é um HTML publicado. Cada <code>name</code> vira um campo do registro, e o formulário pode ser consultado como <strong>dataset</strong>.</p>' + FA.table(['Modo (form.getFormMode())', 'Quando'], [['ADD', 'Novo registro / abertura'], ['MOD', 'Edição'], ['VIEW', 'Somente visualização'], ['PRINT', 'Impressão']]) + '<p class="callout">Campo criado depois por JavaScript, sem existir no HTML publicado, não grava. Campo novo pede nova versão do formulário; solicitações antigas não o terão preenchido.</p>',
   visual: D.flow([['HTML', 'seus campos'], ['Exportar', 'publica no GED'], ['Registro', 'um por solicitação', 'hl'], ['Dataset', 'colunas = names']], 'Do HTML ao dado consultável.') + D.table(['equipamento', 'quantidade', 'justificativa'], [['Notebook', '1', 'Novo colaborador'], ['Monitor', '2', 'Estação de testes']], 'Como o registro aparece ao consultar o dataset do formulário (dados de exemplo).'),
@@ -30,7 +30,7 @@ function displayFields(form, customHTML) {
 
 FA.lesson({
   id: 'j07', mod: 'j-form', min: 60, diff: 2, pre: ['j06'], title: 'Eventos de formulário: mostrar, bloquear, levar para a tela',
-  video: D.video('j07', 'Passo a passo desta aula', 'Sem áudio, 1 min 04 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j07', 'Passo a passo desta aula', 'Sem áudio, 52 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Controlar o que aparece e o que é editável em cada atividade, sem perder dados.',
   explain: FA.table(['Evento', 'Para quê'], [['displayFields(form, customHTML)', 'Preparar a tela: valores, visibilidade, contexto para o JS'], ['enableFields(form)', 'Habilitar/bloquear campos'], ['inputFields(form)', 'Tratar valores antes de gravar'], ['validateForm(form)', 'Barrar o envio']]) +
     '<p>A atividade atual vem de <code>getValue("WKNumState")</code>. Na abertura, pode ser <code>0</code> ou o número da atividade inicial: trate os dois.</p><p class="callout warn">Campo com <code>disabled</code> não é enviado pelo navegador. Para bloquear sem perder o valor, use <code>enableFields</code>.</p>',
@@ -67,7 +67,7 @@ function displayFields(form, customHTML) {
 
 FA.lesson({
   id: 'j08', mod: 'j-form', min: 55, diff: 2, pre: ['j07'], title: 'Validações que não podem ser burladas',
-  video: D.video('j08', 'Passo a passo desta aula', 'Sem áudio, 1 min 09 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j08', 'Passo a passo desta aula', 'Sem áudio, 56 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Validar no navegador para ajudar e no servidor para garantir, com mensagens que orientam.',
   explain: '<p>Valide em dois lugares, com papéis diferentes: a <strong>tela</strong> avisa na hora; o <strong>validateForm</strong> é a regra de verdade.</p><ul><li>Acumule todos os erros e mostre de uma vez.</li><li>Diga como corrigir, não só “campo inválido”.</li><li><code>WKCompletTask</code> = <code>"true"</code> indica envio; em “Salvar” (rascunho) normalmente não se valida.</li></ul>',
   visual: D.flow([['Usuário envia', ''], ['JS da tela', 'ajuda (pode ser burlado)', 'warn'], ['validateForm', 'servidor decide', 'ok'], ['beforeTaskSave', 'regra de processo'], ['Grava', '']], 'Camadas de validação.'),
@@ -107,7 +107,7 @@ function validateForm(form) {
 
 FA.lesson({
   id: 'j09', mod: 'j-form', min: 55, diff: 2, pre: ['j08'], title: 'Tabela pai-filho',
-  video: D.video('j09', 'Passo a passo desta aula', 'Sem áudio, 1 min 16 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j09', 'Passo a passo desta aula', 'Sem áudio, 1 min 04 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Permitir várias linhas (itens) e percorrê-las corretamente no navegador e no servidor.',
   explain: '<p>Um pedido tem um cabeçalho (pai) e vários itens (filhos). Uma <code>&lt;table tablename="…"&gt;</code> vira linhas repetíveis; cada campo recebe o sufixo <code>___1</code>, <code>___2</code>… (três sublinhados).</p><p class="callout warn">Os índices não são necessariamente 1, 2, 3: se o usuário apagar a linha 2, ficam 1 e 3. Nunca use a quantidade de linhas como índice.</p>',
   visual: D.table(['Campo na tela', 'Linha', 'Situação'], [['item___1', '1ª', 'existe'], ['item___2', '—', 'foi excluída'], ['item___3', '2ª', 'existe']], 'Por que usar getChildrenIndexes em vez de um contador.'),
@@ -151,7 +151,7 @@ function validateForm(form) {
 
 FA.lesson({
   id: 'j10', mod: 'j-form', min: 55, diff: 2, pre: ['j09'], title: 'Consultar dados: datasets e campo zoom',
-  video: D.video('j10', 'Passo a passo desta aula', 'Sem áudio, 1 min 24 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
+  video: D.video('j10', 'Passo a passo desta aula', 'Sem áudio, 1 min 15 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Consultar um dataset pronto e ligar um campo de busca (zoom) a ele.',
   explain: '<p>Dataset é uma “tabela virtual”. Há os <strong>internos</strong> (usuários, grupos…), os <strong>de formulário</strong> e os <strong>customizados</strong> (você programa no nível Pleno).</p><p>O <strong>zoom</strong> é um campo em que o usuário escolhe de uma lista pesquisável, em vez de digitar. Evita “Notebok”.</p>',
   visual: D.flow([['Campo zoom', 'usuário pesquisa'], ['Dataset', 'devolve linhas', 'hl'], ['Escolha', 'displayKey aparece'], ['Evento', 'setSelectedZoomItem']], 'Como o zoom funciona.'),
