@@ -52,4 +52,15 @@ Continua sem teste: Firefox, Safari, celular real, leitor de tela e execução d
 | No Fluig (LAB) | Dataset de autoteste com as soluções das aulas de JavaScript | 39 de 39 casos; o servidor não tem `Intl`, por isso há a variante Rhino |
 | Links externos | 32 endereços | Só `update.fluig.com` respondeu 403 a acesso automático; conferir no navegador |
 
-Continua sem teste: Firefox, Safari, celular real, leitor de tela e eventos/formulários dentro de um processo real no Fluig.
+### Desafio no LAB, executado em 29/12/2026 (Fluig 2.0.0, editor web)
+
+| Passo | Resultado |
+|---|---|
+| Formulário, diagrama, gateway e publicação | Feitos pelo editor web; publicar já libera a versão |
+| Regras da tela por atividade | Decisão oculta no Início, data obrigatória e depois desabilitada: funcionaram |
+| Condição do gateway salva sem o campo | Erro “Não foi possível resolver as condições da atividade automática”; corrigido na versão 2 |
+| Solicitação da versão 1 depois de publicar a 2 | Continuou na versão 1, com o mesmo erro |
+| Aprovar e reprovar | Finalizaram pelas condições 1 e 2, com histórico |
+| Reprovar sem justificativa | Passa: a validação da tela só olha o próprio campo |
+
+Continua sem teste: Firefox, Safari, celular real, leitor de tela e eventos de formulário em código (`displayFields`, `validateForm`, `enableFields`) num processo real, que dependem do Eclipse com Fluig Studio.
