@@ -76,7 +76,7 @@
         ['Situação real', l.example, 0],
         ['Código comentado', (l.code || []).map(function (c, k) { return codeDoc(c, id, k); }).join(''), 1],
         ['Onde e como pesquisar', l.research, 0],
-        ['Exercício guiado no LAB', '<ol class="guided">' + l.guided.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol>' +
+        ['Exercício guiado no LAB', (l.video || '') + '<ol class="guided">' + l.guided.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol>' +
           '<p class="callout ok"><strong>Deu certo quando:</strong> ' + gab.ok + '</p>' +
           '<div class="guided-note"><label for="gd">Suas anotações do exercício</label><textarea id="gd" rows="5" data-input="guided-note" data-key="' + id + '" placeholder="Escreva aqui o que você fez, o que encontrou e as dúvidas que ficaram.">' + E(s.checks['guided.' + id] || '') + '</textarea>' +
           '<small class="hint">Salva sozinho enquanto você digita. Não anote senhas nem dados pessoais.</small></div>', 1],

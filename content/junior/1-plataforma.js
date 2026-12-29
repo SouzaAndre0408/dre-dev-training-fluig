@@ -5,6 +5,7 @@ FA.module({ id: 'j-web', level: 'junior', title: 'A base web dentro do Fluig', d
 
 FA.lesson({
   id: 'j01', mod: 'j-plat', min: 35, diff: 1, title: 'O que é o Fluig e onde cada código roda',
+  video: D.video('j01', 'Passo a passo desta aula', 'Sem áudio, 1 min 10 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Explicar os módulos do Fluig e dizer, para qualquer trecho de código, se ele roda no navegador ou no servidor.',
   explain: '<p><strong>A ideia:</strong> toda empresa tem pedidos que passam de mão em mão: compra, férias, reembolso. Por e-mail ninguém sabe onde parou.</p><p><strong>O conceito:</strong> o Fluig é a plataforma da TOTVS que faz esse pedido andar sozinho, guarda os documentos e oferece um portal.</p>' +
     FA.table(['Módulo', 'Para que serve', 'Exemplo'], [['BPM (processos)', 'Fluxo com atividades, decisões e prazos', 'Compra com aprovação'], ['GED / ECM', 'Documentos, versões e permissões', 'Contratos'], ['WCM (portal)', 'Páginas e widgets', 'Página inicial com atalhos'], ['Painel de Controle', 'Usuários, papéis, serviços e datasets', 'Cadastrar o serviço do ERP']]) +
@@ -77,6 +78,7 @@ C:/caminho/do/jdk-11/bin/javaw.exe`, e: ['Diz ao Eclipse qual Java usar, sem dep
 
 FA.lesson({
   id: 'j02', mod: 'j-plat', min: 50, diff: 1, pre: ['j14'], title: 'Ambiente: Eclipse, VS Code e o Fluig LAB',
+  video: D.video('j02', 'Passo a passo desta aula', 'Sem áudio, 58 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Organizar um projeto Fluig, saber o que fazer em cada ferramenta, descobrir a versão do LAB e transportar um artefato com segurança.',
   explain: '<p>Esta aula é sobre o caminho de <strong>desenvolvimento</strong>. O outro caminho, low code pelo portal, não precisa de nada disto (veja a <a href="#/aula/j01">aula 1</a>). Aqui, as duas ferramentas <strong>não</strong> têm a mesma responsabilidade.</p>' +
     FA.table(['Tarefa', 'Eclipse + Fluig Studio (oficial)', 'VS Code (+ extensão da comunidade)'], [['Desenhar processo (BPMN)', 'Sim, é o caminho padrão', 'Ainda experimental'], ['Criar formulário, dataset, widget', 'Sim', 'Sim'], ['Exportar para o servidor', 'Sim', 'Sim, com a extensão'], ['Importar do servidor', 'Sim', 'Sim, com a extensão'], ['Editar código com autocomplete', 'Limitado', 'Muito bom, com fluig.d.ts'], ['Git', 'Possível', 'Confortável']]) +
@@ -105,6 +107,7 @@ FA.lesson({
 
 FA.lesson({
   id: 'j03', mod: 'j-web', min: 55, diff: 1, pre: ['j02'], title: 'HTML e CSS com o Style Guide',
+  video: D.video('j03', 'Passo a passo desta aula', 'Sem áudio, 1 min 29 s. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Montar uma tela de formulário legível e responsiva usando as classes prontas do Fluig.',
   explain: '<p>HTML diz <strong>o que existe</strong> na tela; CSS diz <strong>como aparece</strong>. No Fluig você quase não precisa inventar CSS: o <strong>Style Guide</strong> já traz Bootstrap 3 adaptado e o tema do portal.</p><ul><li>Tudo dentro de <code>div.fluig-style-guide</code>.</li><li>Grade de 12 colunas: <code>col-md-6</code> é metade da linha em telas médias.</li><li><code>label for</code> ligado ao <code>id</code>: acessibilidade e clique no rótulo.</li><li><strong><code>name</code> é o que grava.</strong> Sem <code>name</code>, o valor se perde.</li></ul><p><strong>Quando evitar CSS próprio:</strong> para cor, botão, espaçamento e tabela. Escreva CSS só para o que o Style Guide não cobre, e prefixe com uma classe sua.</p>',
   visual: D.form('Solicitação de equipamento', [['Solicitante', 'Maria Silva', 'Somente leitura, preenchido pelo servidor.'], ['Equipamento', 'Notebook ▾', 'Lista vinda de um dataset.'], ['Quantidade', '1', 'type="number" com mínimo 1.'], ['Justificativa', '…', 'textarea ocupando a linha inteira.']], 'Maquete do formulário do Projeto 01. Os números marcam decisões de interface.'),
@@ -158,6 +161,7 @@ FA.lesson({
 
 FA.lesson({
   id: 'j04', mod: 'j-web', min: 70, diff: 1, pre: ['j03'], title: 'JavaScript essencial para Fluig (ES5)',
+  video: D.video('j04', 'Passo a passo desta aula', 'Sem áudio, 55 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Ler e escrever funções, condições, laços, listas e conversões de número do jeito que o Fluig entende.',
   explain: '<p>Você precisa de pouco JavaScript, mas muito bem.</p><ul><li><code>var</code>, <code>function</code>, <code>if</code>, <code>for</code>, arrays e objetos.</li><li>Todo campo chega como <strong>texto</strong>. “10” + 5 vira “105”.</li><li>No servidor, o motor é Java (Rhino): valores podem ser objetos Java. Converta com <code>String(x)</code> antes de comparar ou manipular.</li><li>No servidor, evite <code>let</code>, <code>const</code>, <code>=&gt;</code> e crases se o ambiente for anterior ao 2.0.</li></ul>',
   visual: D.flow([['"1.234,50"', 'texto digitado', 'warn'], ['tira os pontos', '"1234,50"'], ['vírgula → ponto', '"1234.50"'], ['parseFloat', '1234.5', 'ok']], 'Converter dinheiro brasileiro em número.'),
@@ -198,6 +202,7 @@ $(document).ready(function () {
 
 FA.lesson({
   id: 'j05', mod: 'j-web', min: 50, diff: 1, pre: ['j04'], title: 'Depuração: F12 e log do servidor',
+  video: D.video('j05', 'Passo a passo desta aula', 'Sem áudio, 59 segundos. Os menus são telas do Eclipse; o código aparece em destaque para você ler e digitar.'),
   goal: 'Descobrir onde um erro acontece e ler a mensagem certa antes de mudar o código.',
   explain: '<p>Erro no <strong>navegador</strong> aparece no F12 (Console e Network). Erro no <strong>servidor</strong> aparece na mensagem da tela e no log do servidor (<code>server.log</code>), que normalmente só o administrador lê.</p>' +
     FA.table(['Sintoma', 'Onde olhar primeiro'], [['Botão não faz nada', 'Console do F12'], ['Zoom ou lista vazia', 'Aba Network e permissão do dataset'], ['“Erro ao salvar/enviar”', 'Mensagem completa e server.log'], ['Campo some ou não grava', 'name do campo, enableFields, disabled']]),

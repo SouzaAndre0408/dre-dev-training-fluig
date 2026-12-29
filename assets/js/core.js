@@ -98,7 +98,7 @@
   };
   D.video = function (nome, titulo, caption) {
     var base = 'assets/videos/' + nome;
-    return '<figure class="diagram shot"><video controls playsinline preload="none" poster="' + base + '.png" src="' + base + '.mp4" aria-label="' + FA.esc(titulo) + '" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px"></video><figcaption><span class="tag tag-real">Gravado no Eclipse</span> ' + caption + '</figcaption></figure>';
+    return '<figure class="diagram shot"><video controls playsinline preload="none" poster="' + base + '.png" src="' + base + '.mp4" aria-label="' + FA.esc(titulo) + '" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px"></video><figcaption><span class="tag tag-real">Passo a passo</span> ' + caption + '</figcaption></figure>';
   };
   D.shot = function (src, alt, caption) {
     return '<figure class="diagram shot"><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="' + FA.esc(alt) + '" loading="lazy"></a><figcaption><span class="tag tag-real">Captura real</span> ' + caption + '</figcaption></figure>';
