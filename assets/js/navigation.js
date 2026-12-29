@@ -314,10 +314,10 @@
     var animacoes = '<section class="card"><h2>Animações</h2><p class="hint">' + (semAnim
         ? 'O seu Windows está com os efeitos de animação desligados. Seguindo o Windows, o app fica parado.'
         : 'O seu sistema permite animações.') + '</p><div class="mode" role="group" aria-label="Animações">' + botao('sistema', 'Seguir o Windows', !ligada) + botao('on', 'Sempre ligadas', ligada) + '</div></section>';
-    return h('Configurações') + temas + animacoes + '<section class="card"><h2>Perfil e aparência</h2>' +
+    return h('Configurações') + '<section class="card"><h2>Perfil e aparência</h2>' +
       '<label for="pn">Seu nome (para a saudação)</label><input id="pn" data-input="pref" data-key="name" value="' + E(p.name) + '" maxlength="40">' +
       '<label for="pv">Versão do seu Fluig LAB (veja a aula “Ambiente”)</label><input id="pv" data-input="pref" data-key="fluigVersion" value="' + E(p.fluigVersion) + '" placeholder="ex.: 1.8.2 ou 2.0.0" maxlength="40">' +
-      '<label for="pf">Tamanho do texto</label><select id="pf" data-input="pref" data-key="fontScale">' + [[1, 'Normal'], [1.1, 'Maior'], [1.2, 'Bem maior']].map(function (o) { return '<option value="' + o[0] + '"' + (Number(p.fontScale) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><p><button type="button" class="btn" data-action="party-test">Testar comemoração e som</button></p></section>' +
+      '<label for="pf">Tamanho do texto</label><select id="pf" data-input="pref" data-key="fontScale">' + [[1, 'Normal'], [1.1, 'Maior'], [1.2, 'Bem maior']].map(function (o) { return '<option value="' + o[0] + '"' + (Number(p.fontScale) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><p><button type="button" class="btn" data-action="party-test">Testar comemoração e som</button></p></section>' + temas + animacoes +
       FA.autosave.card() + '<section class="card"><h2>Backup dos seus dados</h2><p>Uma cópia avulsa, para guardar ou levar a outro computador. Sem o salvamento em arquivo ativado, limpar os dados do navegador apaga tudo.</p>' +
       '<div class="toolbar"><button type="button" class="btn primary" data-action="export">Exportar backup (.json)</button><label class="btn file">Importar backup<input type="file" accept="application/json,.json" data-input="import" class="sr-only"></label>' +
       (FA.store.hasPrevious() ? '<button type="button" class="btn" data-action="restore">Restaurar dados anteriores à última troca</button>' : '') + '</div></section>' +
