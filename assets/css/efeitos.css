@@ -392,3 +392,10 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .casos .obtido dd { color: var(--primary); }
 .casos li.bad .obtido dd { color: var(--err); }
 @media (max-width: 40rem) { .casos { grid-template-columns: minmax(0, 1fr); } }
+/* solução por ambiente */
+.abas { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.abas-topo { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--border); }
+.abas-topo button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: .6rem 1rem; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.abas-topo button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--primary); }
+.aba { min-width: 0; }
+.aba[hidden] { display: none; }

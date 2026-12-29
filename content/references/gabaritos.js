@@ -22,7 +22,7 @@
     '<div class="panel panel-default">\n  <div class="panel-heading"><h3 class="panel-title">Entrega</h3></div>\n  <div class="panel-body">\n    <div class="row">\n      <div class="form-group col-md-4">\n        <label for="dataEntrega">Data desejada</label>\n        <input type="date" class="form-control" id="dataEntrega" name="dataEntrega">\n      </div>\n      <div class="form-group col-md-8">\n        <label for="localEntrega">Local</label>\n        <input type="text" class="form-control" id="localEntrega" name="localEntrega">\n      </div>\n    </div>\n  </div>\n</div>', 'html');
   def('j04', 'No Console, <code>"10" + 5</code> dá <code>"105"</code> e <code>Number("10") + 5</code> dá <code>15</code>, e você sabe explicar a diferença.',
     [],
-    ['<code>paraMoeda</code>: verbo que diz o resultado.', '<code>Intl.NumberFormat</code> já cuida do “R$”, do ponto de milhar e da vírgula.', 'Em evento ou dataset (servidor) o <code>Intl</code> <strong>não existe</strong>: use a versão do servidor, abaixo do modelo.'],
+    ['<code>paraMoeda</code>: verbo que diz o resultado.'],
     'function paraMoeda(numero) {\n    var formato = new Intl.NumberFormat("pt-BR", {\n        style: "currency",\n        currency: "BRL"\n    });\n\n    return formato.format(Number(numero) || 0);\n}');
   /* testado no Fluig: o motor do servidor (Rhino) não tem Intl */
   G.j04.servidor = 'function paraMoeda(numero) {\n    var partes = (Number(numero) || 0).toFixed(2).split(".");\n    var milhar = partes[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");\n\n    return "R$ " + milhar + "," + partes[1];\n}';

@@ -192,12 +192,18 @@
       '<div class="lab-actions"><button type="button" class="btn primary" data-action="challenge-peek">Mostrar a solução</button><button type="button" class="btn" data-action="peek-cancel">Continuar tentando</button></div></div></div>';
   }
   function solucao(l, g, passo) { return bloco(passo, 'Como poderia ter ficado', solucaoCorpo(l, g), 'solucao'); }
+  function abas(navegador, servidor) {
+    var botao = function (i, nome) { return '<button type="button" data-aba="' + i + '" aria-pressed="' + (i === 0) + '">' + nome + '</button>'; };
+    return '<div class="abas"><div class="abas-topo" role="group" aria-label="Ambiente de execução">' + botao(0, 'Navegador') + botao(1, 'Servidor (Rhino)') + '</div>' +
+      '<div class="aba">' + navegador + '</div><div class="aba" hidden>' + servidor + '</div></div>';
+  }
   function solucaoCorpo(l, g) {
     var texto = l.challenge.solution;
     if (g.model) texto = texto.replace(/<div class="code">[\s\S]*?<\/pre><\/div>/g, ''); // o modelo formatado substitui o resumido
-    return texto +
-      (g.model ? FA.codeBlock(g.model, g.lang, (g.run && g.run.arquivo) || 'modelo') : '') +
-      (g.servidor ? '<h4>No servidor (evento ou dataset)</h4>' + FA.codeBlock(g.servidor, g.lang, 'versão para o Rhino') : '') +
+    var modelo = texto + (g.model ? FA.codeBlock(g.model, g.lang, (g.run && g.run.arquivo) || 'modelo') : '');
+    if (g.servidor) modelo = abas(modelo, '<p>No servidor (evento ou dataset) o <code>Intl</code> não existe: monte o texto com <code>toFixed(2)</code>. Esta versão foi testada no Fluig.</p>' +
+      FA.codeBlock(g.servidor, g.lang, 'versão para o servidor'));
+    return modelo +
       (g.names.length ? '<h4>Nomes e funções recomendados</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>';
   }
@@ -221,18 +227,20 @@
     var id = l.id, run = FA.gabaritos[id].run, res = P.ultimo[id], saved = s.challenge[id], livre = P.liberada(id, s);
     var feitos = res && res.casos ? res.casos.filter(function (c) { return c.ok; }).length : 0;
     var total = run.cases.length, passou = !!(res && res.passou), falhou = !!(res && !res.passou), pct = Math.round(feitos / total * 100);
-    var estado = passou || (!res && saved) ? 'ok' : falhou ? 'bad' : 'espera';
+    var estado = passou ? 'ok' : falhou ? 'bad' : 'espera';
     /* o mesmo erro em todos os casos é um erro no código: aparece uma vez só, no placar */
     var quebrou = '';
     if (falhou && res.casos && res.casos.length && res.casos.every(function (c) { return !c.ok && c.got === res.casos[0].got && /^\w*Error\b/.test(c.got); })) quebrou = res.casos[0].got;
-    var titulo = passou ? 'Todos os testes passaram!' : falhou ? (res.erro || quebrou ? 'O código não executou' : 'Ainda não passou') : saved ? 'Desafio registrado' : 'Pronto para conferir';
+    var problema = falhou && (res.erro || quebrou);
+    var titulo = passou ? 'Todos os testes passaram!' : problema ? 'Seu código apresentou um problema'
+      : falhou ? (feitos ? 'Alguns testes precisam de ajustes' : 'Os testes ainda não passaram') : 'Aguardando execução';
     var texto = passou ? 'Passou nos ' + total + ' casos. Desafio registrado' + (saved && saved.noHelp ? ' sem ajuda' : '') + '. Agora teste no LAB.'
-      : falhou ? (res.erro || (quebrou ? 'Há um erro de escrita no código (' + quebrou + '). Confira parênteses, chaves, vírgulas e aspas.' : 'Veja nos cartões o que veio diferente, ajuste e confira de novo.'))
-        : saved ? 'Clique em Conferir para rodar os testes de novo.' : 'Escreva no editor e clique em Conferir meu código.';
+      : falhou ? (res.erro || (quebrou ? 'Há um erro de escrita no código (' + quebrou + '). Confira parênteses, chaves, vírgulas e aspas.' : 'Veja nos cartões o que veio diferente, ajuste e execute de novo.'))
+        : saved ? 'Você já concluiu este desafio. Execute os testes para ver o resultado de novo.' : 'Escreva no editor e clique em Executar testes.';
     var avisos = [];
     if (res && res.es6) avisos.push('há let, const, arrow ou crase. Em Fluig anterior ao 2.0, eventos e datasets só aceitam ES5.');
     if (res && res.intl) avisos.push('no navegador funciona, mas no servidor do Fluig (evento ou dataset) o Intl não existe e o toLocaleString pode não formatar.');
-    var placar = '<div class="placar ' + estado + '"><span class="placar-ico">' + (estado === 'bad' ? IC.nao : IC.ok) + '</span>' +
+    var placar = '<div class="placar ' + estado + '"><span class="placar-ico">' + (estado === 'bad' ? IC.nao : estado === 'ok' ? IC.ok : IC.teste) + '</span>' +
       '<div class="placar-txt" role="status"><strong class="lab-status">' + E(titulo) + '</strong><span>' + E(texto) + '</span></div>' +
       '<div class="medidor"><span><b>Progresso dos testes</b><em>' + feitos + ' de ' + total + '</em></span><i><u style="width:' + pct + '%"></u></i></div></div>' +
       avisos.map(function (a) { return '<p class="alerta">' + IC.info + '<span><b>Atenção:</b> ' + E(a) + '</span></p>'; }).join('');
@@ -258,11 +266,18 @@
       .replace('</span></div><div class="vsc-body">', '</span><button type="button" class="vsc-copiar" data-copiar title="Copiar código" aria-label="Copiar código">' + IC.copiar + '</button></div><div class="vsc-body">');
     return '<div class="desafio v2"><p class="enunciado">' + ch.text + '</p><div class="dicas">' + dicas + '</div>' +
       cartao(IC.codigo, 'Seu código', E(g.run.nota) + (g.lang === 'js' ? ' O nome da função já está escrito: digite só a lógica.' : ''), janela +
-        '<div class="rodape"><button type="button" class="btn primary" data-action="ch-run">▶ Conferir meu código</button>' +
-        '<small class="hint">Ctrl+Enter confere · Tab recua · Sem código de cliente nem dados reais</small></div>') +
+        '<div class="rodape"><button type="button" class="btn primary" data-action="ch-run">▶ Executar testes</button>' +
+        '<small class="hint">Ctrl+Enter executa · Tab recua · Sem código de cliente nem dados reais</small></div>') +
       '<div class="apos">' + P.depois(l, s) + '</div></div>';
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function (e) {
+    var aba = e.target.closest && e.target.closest('[data-aba]');
+    if (aba) {
+      var caixa = aba.closest('.abas');
+      caixa.querySelectorAll('[data-aba]').forEach(function (x) { x.setAttribute('aria-pressed', x === aba); });
+      caixa.querySelectorAll('.aba').forEach(function (x, i) { x.hidden = i !== Number(aba.getAttribute('data-aba')); });
+      return;
+    }
     var b = e.target.closest && e.target.closest('[data-copiar]');
     if (!b) return;
     var texto = b.closest('.vsc').querySelector('#ch').value;

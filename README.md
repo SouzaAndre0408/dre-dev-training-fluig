@@ -89,7 +89,7 @@ O `ABRIR-TRAINING.cmd` liga um pequeno servidor que atende apenas o seu computad
 3. **Código comentado:** leia as observações antes de copiar. Repare onde o arquivo fica e quem o chama.
 4. **Exercício guiado no LAB:** faça no seu ambiente, digitando o código.
 5. **Fixação:** responda o questionário (é preciso 70% ou mais para concluir a aula).
-6. **Desafio individual:** nas aulas de código, escreva no editor e clique em **Conferir meu código**. Se passar, o desafio é registrado e aparece **Como poderia ter ficado**; se não passar, dá para ajustar ou pedir a solução (conta como com ajuda). Nas aulas de configuração, teste no ambiente, marque os itens e descreva o que fez.
+6. **Desafio individual:** nas aulas de código, escreva no editor e clique em **Executar testes**. Se passar, o desafio é registrado e aparece **Como poderia ter ficado**; se não passar, dá para ajustar ou pedir a solução (conta como com ajuda). Nas aulas de configuração, teste no ambiente, marque os itens e descreva o que fez.
 7. **Aprofundar:** situação real, erros comuns e links.
 8. **Concluir aula:** só quando conseguir explicar o que fez.
 
