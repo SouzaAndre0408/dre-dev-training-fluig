@@ -226,7 +226,7 @@
     if (g.servidor) modelo = abas(modelo, '<p>No servidor (evento ou dataset) o <code>Intl</code> não existe: monte o texto com <code>toFixed(2)</code>. Esta versão foi testada no Fluig.</p>' +
       FA.codeBlock(g.servidor, g.lang, 'versão para o servidor'));
     return modelo +
-      (g.names.length ? '<h4>Nomes e funções recomendados</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
+      (g.names.length ? '<h4>' + (g.bug ? 'O que causava o erro' : 'Nomes e funções recomendados') + '</h4><ul>' + g.names.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="hint">Não precisa ficar igual. Compare: passa nos mesmos testes? Os nomes explicam o que fazem?</p>';
   }
   /* ---------- desafio com código: editor, conferência e solução ---------- */
@@ -287,7 +287,7 @@
       .replace('<div class="vsc-tabs">', '<div class="vsc-tabs"><span class="vsc-bolas" aria-hidden="true"><i></i><i></i><i></i></span>')
       .replace('</span></div><div class="vsc-body">', '</span><button type="button" class="vsc-copiar" data-copiar title="Copiar código" aria-label="Copiar código">' + IC.copiar + '</button></div><div class="vsc-body">');
     return '<div class="desafio v2"><p class="enunciado">' + ch.text + '</p><div class="dicas">' + dicas + '</div>' +
-      cartao(IC.codigo, 'Seu código', E(g.run.nota) + (g.lang === 'js' ? ' O nome da função já está escrito: digite só a lógica.' : ''), janela +
+      cartao(IC.codigo, 'Seu código', E(g.run.nota) + (g.lang === 'js' && !g.bug ? ' O nome da função já está escrito: digite só a lógica.' : ''), janela +
         '<div class="rodape"><button type="button" class="btn primary" data-action="ch-run">▶ Executar testes</button>' +
         '<button type="button" class="btn" data-recomecar="' + id + '">Recomeçar</button>' +
         '<small class="hint">Ctrl+Enter executa · Tab recua · Sem código de cliente nem dados reais</small></div>') +
@@ -310,7 +310,7 @@
     if (areas.length) Array.prototype.forEach.call(areas, function (t, i) { escrever(t, miolos[i].corpo); });
     else escrever(desafio.querySelector('#ch'), starter);
     delete P.ultimo[id];
-    desafio.querySelector('.apos').innerHTML = P.depois(FA.byId(FA.lessons, id), FA.store.state);
+    desafio.querySelector('.apos').innerHTML = P.depois(FA.alvo(id), FA.store.state);
     FA.toast('Editor voltou ao início.');
   }
 

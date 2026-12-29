@@ -22,7 +22,7 @@
   var MENU = [
     ['Início', [['', 'home', 'Dashboard'], ['trilha', 'map', 'Minha trilha'], ['pendencias', 'list', 'O que falta']]],
     ['Níveis', [['nivel/junior', 'sprout', 'Nível Junior'], ['nivel/pleno', 'rocket', 'Nível Pleno'], ['nivel/senior', 'compass', 'Nível Sênior']]],
-    ['Praticar', [['projetos', 'puzzle', 'Projetos práticos'], ['avaliacoes', 'target', 'Exercícios e avaliações'], ['revisao', 'repeat', 'Revisão dos erros'], ['erros', 'bug', 'Erros comuns']]],
+    ['Praticar', [['projetos', 'puzzle', 'Projetos práticos'], ['avaliacoes', 'target', 'Exercícios e avaliações'], ['bugs', 'code', 'Ache o erro'], ['revisao', 'repeat', 'Revisão'], ['erros', 'bug', 'Erros comuns']]],
     ['Consultar', [['configurar', 'wrench', 'Configurar no Fluig'], ['codigos', 'code', 'Biblioteca de códigos'], ['docs', 'book', 'Documentação']]],
     ['Meu espaço', [['caderno', 'notebook', 'Meu caderno'], ['favoritos', 'star', 'Favoritos'], ['conquistas', 'medal', 'Minhas conquistas'], ['config', 'settings', 'Configurações']]]
   ];
@@ -184,7 +184,7 @@
   };
 
   pages.projetos = function () {
-    return h('Projetos práticos', 'Três projetos pequenos, em sequência. Cada um reaproveita o anterior.') + '<div class="track">' + FA.projects.map(function (p) {
+    return h('Projetos práticos', 'Três projetos pequenos, em sequência, e um desafio completo no LAB.') + '<div class="track">' + FA.projects.map(function (p) {
       var saved = st().projects[p.id] || {}, total = 0, done = 0;
       p.phases.forEach(function (f, i) { f.tasks.forEach(function (_, j) { total++; if ((saved.tasks || {})[i + '.' + j]) done++; }); });
       return '<article class="card level"><h2>' + E(p.title) + '</h2><p>' + p.summary + '</p>' + P.bar(done, total, p.title) + '<small>' + done + ' de ' + total + ' tarefas · ' + p.time + (saved.done ? ' · ✓ finalizado' : '') + '</small><a class="btn primary" href="#/projeto/' + p.id + '">Abrir projeto</a></article>';

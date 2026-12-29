@@ -1,4 +1,5 @@
-/* Revisão dos erros: o que você errou nos quizzes volta em 1, 3 e 7 dias, até fixar. */
+/* Revisão: o que você errou nos quizzes volta em 1, 3 e 7 dias, até fixar.
+   Aulas concluídas também voltam: uma pergunta de cada, uma semana depois. */
 (function () {
   var R = FA.review = {};
   var st = function () { return FA.store.state; };
@@ -21,11 +22,24 @@
       if (resp && resp[x.q.id] !== undefined && resp[x.q.id] !== x.q.a && !st().review[x.q.id]) st().review[x.q.id] = { stage: 0, due: dia(0) };
     });
   }
+  /* memória: uma semana depois de concluir a aula, uma pergunta dela volta, mesmo sem erro.
+     Entra no estágio 1: acertando, volta mais uma vez 7 dias depois e fica fixada. */
+  var VOLTA = 7;
+  function antigas() {
+    FA.lessons.forEach(function (l) {
+      var feita = st().done[l.id];
+      if (!feita || !l.quiz.length || l.quiz.some(function (q) { return st().review[q.id]; })) return;
+      var d = new Date(feita); if (isNaN(d)) return;
+      d.setDate(d.getDate() + VOLTA);
+      st().review[l.quiz[0].id] = { stage: 1, due: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) };
+    });
+  }
   /* chamado pela correção do quiz da aula: errou, entra (ou volta) para a fila */
   R.errou = function (id) { st().review[id] = { stage: 0, due: dia(1) }; };
 
   function pendentes() {
     sincronizar();
+    antigas();
     return perguntas().filter(function (x) { var e = st().review[x.q.id]; return e && e.stage < ESPERA.length; });
   }
   function deHoje(lista) { var h = dia(0); return lista.filter(function (x) { return String(st().review[x.q.id].due) <= h; }); }
@@ -36,13 +50,13 @@
     var todas = pendentes(), hoje = deHoje(todas), adiantada = arg === 'agora';
     var lista = (adiantada ? todas : hoje).slice(0, LOTE);
     var fixadas = Object.keys(st().review).filter(function (k) { return st().review[k].stage >= ESPERA.length; }).length;
-    var topo = '<header class="page-head"><h1>Revisão dos erros</h1><p>' + hoje.length + ' para hoje · ' + todas.length + ' em revisão · ' + fixadas + ' já fixadas</p></header>';
+    var topo = '<header class="page-head"><h1>Revisão</h1><p>Seus erros e perguntas de aulas antigas. ' + hoje.length + ' para hoje · ' + todas.length + ' em revisão · ' + fixadas + ' já fixadas</p></header>';
     atual = { ids: lista.map(function (x) { return x.q.id; }), adiantada: adiantada };
     if (!lista.length) {
       var proxima = todas.map(function (x) { return st().review[x.q.id].due; }).sort()[0];
-      return topo + '<section class="card"><h2>' + (todas.length ? 'Nada para hoje' : 'Nenhum erro para revisar') + '</h2><p>' + (todas.length
+      return topo + '<section class="card"><h2>' + (todas.length ? 'Nada para hoje' : 'Nada para revisar ainda') + '</h2><p>' + (todas.length
         ? 'A próxima revisão é em ' + br(proxima) + '. Se quiser, adiante agora.'
-        : 'Quando você errar uma pergunta no quiz de uma aula, ela aparece aqui no dia seguinte, depois 3 e 7 dias após cada acerto.') + '</p>' +
+        : 'O que você errar no quiz aparece aqui no dia seguinte, depois 3 e 7 dias após cada acerto. E cada aula concluída volta com uma pergunta uma semana depois.') + '</p>' +
         (todas.length ? '<a class="btn primary" href="#/revisao/agora">Revisar agora mesmo</a>' : '<a class="btn primary" href="#/trilha">Ir para a trilha</a>') + '</section>';
     }
     /* o nome da aula vai logo abaixo do enunciado, fora do <legend> (senão a borda cruza o texto) */

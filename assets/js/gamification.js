@@ -11,6 +11,7 @@
       if (P.quizPassed(l.id)) xp += 40;
       if (s.challenge[l.id]) xp += 60 + (s.challenge[l.id].noHelp ? 20 : 0);
     });
+    FA.bugs.forEach(function (b) { if (s.challenge[b.id]) xp += 30; });
     FA.projects.forEach(function (p) { if (P.projectDone(p.id)) xp += 300; });
     FA.levels.forEach(function (v) { if ((s.exams[v.id] || {}).approved) xp += 200; });
     return xp;
@@ -35,7 +36,7 @@
       return modDone('p-data') && hasQuizIn(['p-data']) && FA.lessons.filter(function (l) { return l.mod === 'p-data' && st().challenge[l.id]; }).length >= 3; } },
     { id: 'investigadora', icon: '🔎', nome: 'Investigadora de erros', como: 'Entregar os desafios das aulas de depuração e diagnóstico', ok: function () { return ['j05', 'p12', 's06'].every(function (i) { return st().challenge[i]; }); } },
     { id: 'projeto1', icon: '🥇', nome: 'Primeiro projeto finalizado', como: 'Finalizar o Projeto 01', ok: function () { return P.projectDone('pr1'); } },
-    { id: 'projeto3', icon: '🏆', nome: 'Três projetos entregues', como: 'Finalizar os três projetos', ok: function () { return FA.projects.every(function (p) { return P.projectDone(p.id); }); } }
+    { id: 'projeto3', icon: '🏆', nome: 'Três projetos entregues', como: 'Finalizar os três projetos', ok: function () { return FA.projects.filter(function (p) { return !p.extra; }).every(function (p) { return P.projectDone(p.id); }); } }
   ].concat(FA.levels.map(function (v) {
     return { id: 'nivel-' + v.id, icon: '🎓', nome: 'Nível ' + v.nome + ' aprovado', como: 'Ser aprovada na avaliação do nível ' + v.nome, ok: function () { return !!(st().exams[v.id] || {}).approved; } };
   }));

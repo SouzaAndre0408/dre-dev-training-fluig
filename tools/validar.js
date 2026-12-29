@@ -94,9 +94,16 @@ for (const [id, g] of Object.entries(FA.gabaritos)) {
   const volta = FA.pratica.separar(FA.pratica.montar(partes, corpos), partes);
   if (!volta || volta.join('|') !== corpos.join('|')) P.push(id + ': o editor perde texto ao recarregar');
 }
+// ache o erro: o código entregue tem de falhar e o consertado tem de passar
+for (const b of FA.bugs) {
+  const g = FA.gabaritos[b.id];
+  const rodar = code => FA.pratica.avaliar({ code, setup: g.run.setup, cases: g.run.cases });
+  rodar(g.model).forEach((r, i) => { if (!r.ok) P.push(b.id + ' consertado falha em "' + g.run.cases[i].nome + '": ' + r.got); });
+  if (rodar(g.run.starter).every(r => r.ok)) P.push(b.id + ': o código com erro passa em tudo');
+}
 // espaço não separável do toLocaleString não pode contar como erro
 if (!FA.pratica.avaliar({ code: '', setup: '', cases: [{ run: 'return "R$\\u00a05,50";', expect: 'R$ 5,50' }] })[0].ok) P.push('pratica: espaço não separável reprovando resposta certa');
-for (const id of Object.keys(FA.gabaritos)) if (!FA.byId(FA.lessons, id)) P.push('gabarito sem aula: ' + id);
+for (const id of Object.keys(FA.gabaritos)) if (!FA.alvo(id)) P.push('gabarito sem aula: ' + id);
 
 // 3. links internos e imagens citadas
 const tudo = JSON.stringify([FA.lessons, FA.projects, FA.erros, FA.config, FA.research, FA.codes]) + html;

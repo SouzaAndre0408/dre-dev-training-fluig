@@ -104,7 +104,9 @@ As aulas com código (HTML, JavaScript e SQL) têm um editor com conferência. �
 - **Anote com as suas palavras** no caderno da aula.
 - **Favorite** o que vai consultar de novo.
 - **Revise o que ficou para trás** na tela **O que falta**.
-- **Refaça o que errou:** a tela **Revisão dos erros** traz de volta as perguntas erradas dos quizzes no dia seguinte, depois 3 e 7 dias após cada acerto.
+- **Refaça o que errou:** a tela **Revisão** traz de volta as perguntas erradas dos quizzes no dia seguinte, depois 3 e 7 dias após cada acerto. Cada aula concluída também volta com uma pergunta uma semana depois.
+- **Ache o erro:** 8 códigos com defeitos comuns no Fluig, para consertar com a mesma conferência automática.
+- **Desafio no LAB:** em **Projetos práticos**, um fluxo completo, do formulário à solicitação aprovada e reprovada.
 - **Travou?** Veja **Erros comuns** e as aulas de depuração.
 
 ### A trilha

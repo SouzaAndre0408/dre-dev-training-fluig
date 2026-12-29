@@ -224,7 +224,7 @@
       st().checks['peek.' + id] = true; st().checks['help.' + id] = true; st().checks['seen.' + id] = 'com'; S.save(); FA.render(true);
     },
     'ch-run': function (btn) {
-      var id = lessonId(btn), l = FA.byId(FA.lessons, id), code = $('#ch').value;
+      var id = lessonId(btn), l = FA.alvo(id), code = $('#ch').value;
       btn.disabled = true;
       FA.pratica.executar(id, code, function (res) {
         btn.disabled = false;
@@ -246,7 +246,7 @@
     'challenge-peek': function (btn) {
       var id = lessonId(btn);
       st().checks['peek.' + id] = true; st().checks['help.' + id] = true; st().checks['seen.' + id] = 'com'; S.save();
-      if (FA.gabaritos[id].run) $('.apos', main).innerHTML = FA.pratica.depois(FA.byId(FA.lessons, id), st()); else FA.render(true);
+      if (FA.gabaritos[id].run) $('.apos', main).innerHTML = FA.pratica.depois(FA.alvo(id), st()); else FA.render(true);
     },
     'challenge-undo': function (btn) {
       var id = lessonId(btn);
@@ -316,7 +316,7 @@
     var noHelp = visto ? visto === 'sem' : !helped[id] && !st().checks['help.' + id];
     st().checks['seen.' + id] = noHelp ? 'sem' : 'com';
     st().challenge[id] = { text: text, date: new Date().toISOString(), noHelp: noHelp };
-    S.log('Desafio registrado: ' + FA.byId(FA.lessons, id).title);
+    S.log('Desafio registrado: ' + FA.alvo(id).title);
   }
   function faltaNoProjeto(p, s) {
     var total = p.phases.reduce(function (a, f) { return a + f.tasks.length; }, 0);
@@ -417,7 +417,7 @@
     var pct = Math.round(r.right / r.total * 100);
     $('.quiz-result', f).textContent = r.right + ' de ' + r.total + ' (' + pct + '%)' + (pct >= 70 ? ' — muito bem!' : ' — releia a explicação e tente de novo.');
     if (isExam) { st().drafts['exam.' + level] = r.answers; S.save(); } // o diagnóstico só muda em "Gerar diagnóstico"
-    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão dos erros.'; FA.quizzes.saveLesson(id, r);
+    else { qs.forEach(function (q) { if (r.answers[q.id] !== q.a) FA.review.errou(q.id); }); if (r.right < r.total) $('.quiz-result', f).textContent += ' As erradas voltam na Revisão.'; FA.quizzes.saveLesson(id, r);
       if (P.quizValido(id)) G.sound('small');
       else if (st().done[id]) { delete st().done[id]; S.save(); FA.toast('Aula reaberta: esta tentativa ficou abaixo de ' + P.MINIMO + '%.', 'err'); }
       atualizarConclusao(id); announceAchievements(); chrome(); }

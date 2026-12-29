@@ -42,3 +42,19 @@ FA.projects.push(
   skills: ['Arquitetura em camadas', 'Integração resiliente', 'Segurança', 'Desempenho', 'Versionamento e implantação', 'Documentação técnica'],
   next: 'Aplicar em uma demanda real, com revisão de alguém mais experiente.'
 });
+
+/* Desafio final: não há código para conferir na tela, a prova é a solicitação andando no LAB. */
+FA.projects.push(
+{
+  id: 'lab', level: 'pleno', extra: true, time: '3 a 5 h', title: 'Desafio no LAB · Do formulário à solicitação concluída',
+  summary: 'Um fluxo pequeno, inteiro, no Fluig de verdade: criar, publicar, iniciar, aprovar, reprovar e conferir.',
+  intro: '<h2>O chamado</h2><p>“Queremos pedir home office pelo Fluig. A pessoa informa a data e o motivo, o gestor aprova ou reprova, e reprovação precisa de justificativa.”</p>' + FA.D.flow([['Solicitar', 'colaborador'], ['Analisar', 'gestor', 'hl'], ['◇', 'aprovado?', 'warn'], ['Fim', '', 'ok']], 'Fluxo do desafio.') + '<p class="callout warn"><strong>No LAB:</strong> o ambiente pode ser compartilhado. Use dados inventados, coloque as suas iniciais no nome do formulário e do processo e não mexa no que é de outra pessoa.</p>',
+  phases: [
+    { title: 'Formulário', tasks: ['Criar o formulário com data, motivo, decisão e justificativa', 'Publicar o formulário no LAB e abrir para conferir', 'No displayFields, esconder o painel do gestor na abertura', 'No validateForm, exigir data e motivo, e justificativa quando reprovar'] },
+    { title: 'Processo', tasks: ['Desenhar início, solicitação, análise, gateway e fim', 'Ligar o formulário ao processo e atribuir a análise a um usuário ou papel', 'Bloquear com enableFields o que o gestor não pode mudar', 'Publicar e liberar a versão do processo'] },
+    { title: 'Movimentar', tasks: ['Iniciar uma solicitação e anotar o número', 'Aprovar e conferir o histórico', 'Iniciar outra e reprovar, primeiro sem e depois com justificativa', 'Provocar um erro de propósito, achar a mensagem no log ou no F12 e corrigir'] }
+  ],
+  accept: [['Enviar sem data ou motivo', 'Bloqueado com mensagem clara'], ['Reprovar sem justificativa', 'Bloqueado'], ['Abrir a solicitação como gestor', 'Vê o pedido e não consegue alterar data e motivo'], ['Aprovar', 'Solicitação finalizada, com quem decidiu no histórico'], ['Nova versão do processo', 'Solicitações antigas continuam abrindo']],
+  skills: ['Formulário publicado', 'Eventos no servidor', 'BPMN e atribuição', 'Movimentação e diagnóstico'],
+  next: 'Projeto 02: compras com alçada.'
+});
