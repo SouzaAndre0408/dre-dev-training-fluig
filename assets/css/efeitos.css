@@ -399,3 +399,4 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .abas-topo button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--primary); }
 .aba { min-width: 0; }
 .aba[hidden] { display: none; }
+.vsc .vsc-linha.fixa.chamadas { opacity: .9; padding-bottom: .2rem; }

@@ -379,4 +379,104 @@
       caso('Sem resultado', 'return nomes("xyz");', 'nenhuma')
     ]
   });
+  /* o que o site chama para testar: aparece travado no fim do editor, para se saber de onde vêm os resultados */
+  var chamadas = {
+    j04: [
+      '// Testes: o site chama a sua função com estes valores',
+      'console.log(paraMoeda(0));        // R$ 0,00',
+      'console.log(paraMoeda(5.5));      // R$ 5,50',
+      'console.log(paraMoeda(1234.5));   // R$ 1.234,50',
+      'console.log(paraMoeda(1000000));  // R$ 1.000.000,00'
+    ],
+    j06: [
+      '// Quem chama é o Fluig, ao abrir o formulário. O site simula:',
+      '//   modo "VIEW" → o aviso aparece',
+      '//   modo "ADD"  → o aviso não aparece',
+      '//   modo "MOD"  → o aviso não aparece'
+    ],
+    j07: [
+      '// Quem chama é o Fluig. O site simula getValue("WKNumState"):',
+      '//   "4" abertura  → parecer escondido',
+      '//   "5" aprovação → parecer visível e editável',
+      '//   "7" depois    → parecer visível e bloqueado'
+    ],
+    j08: [
+      '// Quem chama é o Fluig, ao enviar. O site simula (hoje = 2026-05-10):',
+      '//   "alta" sem dataDesejada       → bloqueia (throw)',
+      '//   "alta" com "2026-05-09"       → bloqueia',
+      '//   "alta" com "2026-05-10"       → envia',
+      '//   "baixa" sem dataDesejada      → envia'
+    ],
+    j09: [
+      '// Testes: o site preenche as linhas e digita nos campos',
+      '//   quantidades "2" e "3"         → total 5',
+      '//   uma linha excluída, fica "2"  → total 2',
+      '//   "2", vazia e "4"              → total 6'
+    ],
+    j10: [
+      '// Quem chama é o zoom, ao escolher um item. O site faz:',
+      'setSelectedZoomItem({ inputId: "equipamento", codigo: "NB-01" }); // preenche',
+      'setSelectedZoomItem({ inputId: "fornecedor", codigo: "F-9" });    // não muda'
+    ],
+    j12: [
+      '// Quem chama é o Fluig, ao enviar a tarefa. O site simula a usuária "maria",',
+      '// com decisao e parecer preenchidos, e confere o campo historico:',
+      '//   tem data, pessoa, decisão e parecer',
+      '//   a linha que já existia continua lá'
+    ],
+    p01: [
+      '// Quem chama é o Fluig, ao consultar o dataset. O site faz:',
+      'createDataset();  // confere as colunas URGENCIA e DIAS e as 3 linhas'
+    ],
+    p02: [
+      '// Quem chama é o zoom, ao remover um item. O site faz:',
+      'removedZoomItem({ inputId: "filial" });      // limpa o centroCusto',
+      'removedZoomItem({ inputId: "fornecedor" });  // não limpa'
+    ],
+    p13: [
+      '// Testes: o site chama com três filtros diferentes',
+      'montarConsulta([]);  // nenhum ? no SQL',
+      'montarConsulta([{ fieldName: "DATA", initialValue: "2026-01-01",',
+      '                  finalValue: "2026-01-31" }]);  // dois ?',
+      'montarConsulta([{ fieldName: "DATA", initialValue: "2026-01-01",',
+      '                  finalValue: "" }]);            // um ?'
+    ],
+    p03: [
+      '// Testes: o site muda o parâmetro cadastrado e chama a função',
+      'lerPrazoMaximo();  // parâmetro "10"    → 10',
+      'lerPrazoMaximo();  // sem parâmetro     → um padrão maior que zero',
+      'lerPrazoMaximo();  // parâmetro "abc"   → um padrão maior que zero'
+    ],
+    p05: [
+      '// Testes: total, limite do gestor e limite da diretoria',
+      'console.log(definirNivel(500, 1000, 5000));   // GESTOR',
+      'console.log(definirNivel(1000, 1000, 5000));  // GESTOR',
+      'console.log(definirNivel(3000, 1000, 5000));  // DIRETORIA',
+      'console.log(definirNivel(9000, 1000, 5000));  // PRESIDENCIA',
+      'definirNivel(10, 5000, 1000);                 // limites invertidos: erro'
+    ],
+    p06: [
+      '// Quem chama é o Fluig. O site simula a usuária "maria" consultando:',
+      '//   usuária comum            → só as solicitações dela',
+      '//   no grupo AUDITORIA       → todas',
+      '//   filtrando SOLICITANTE "joao" → nada de outra pessoa'
+    ],
+    p07: [
+      '// Testes: o site chama a sua função com estes status',
+      'console.log(tipoDeErro(400));  // NEGOCIO',
+      'console.log(tipoDeErro(404));  // NEGOCIO',
+      'console.log(tipoDeErro(500));  // TECNICO',
+      'console.log(tipoDeErro(503));  // TECNICO',
+      'console.log(tipoDeErro(200));  // (vazio)'
+    ],
+    p10: [
+      '// Testes: o site chama com uma lista de departamentos',
+      '//   linhas = Financeiro, Tecnologia, Administrativo',
+      'filtrarLista(linhas, "tec");  // só Tecnologia',
+      'filtrarLista(linhas, "FIN");  // só Financeiro',
+      'filtrarLista(linhas, "");     // todos',
+      'filtrarLista(linhas, "xyz");  // nenhum'
+    ]
+  };
+  Object.keys(chamadas).forEach(function (id) { G[id].chamadas = chamadas[id].join('\n'); });
 })();

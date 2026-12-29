@@ -77,6 +77,15 @@ for (const [id, g] of Object.entries(FA.gabaritos)) {
   if (/\bIntl\b|toLocaleString/.test(g.servidor)) P.push(id + ': versão de servidor usa Intl');
   FA.pratica.avaliar({ code: g.servidor, setup: g.run.setup, cases: g.run.cases }).forEach((r, i) => { if (!r.ok) P.push(id + ': versão de servidor falha no caso ' + (i + 1) + ': ' + r.got); });
 }
+// as chamadas mostradas no editor têm de existir e dizer o resultado certo
+for (const [id, g] of Object.entries(FA.gabaritos)) {
+  if (!g.run || g.lang !== 'js') continue;
+  if (!g.chamadas) { P.push(id + ': sem as chamadas de teste no editor'); continue; }
+  for (const m of g.chamadas.matchAll(/^console\.log\((.+)\);\s*\/\/ (.+)$/gm)) {
+    const [r] = FA.pratica.avaliar({ code: g.model, setup: g.run.setup, cases: [{ run: 'return ' + m[1] + ';', expect: m[2] === '(vazio)' ? '' : m[2] }] });
+    if (!r.ok) P.push(id + ': o editor diz que ' + m[1] + ' dá ' + m[2] + ', mas dá ' + r.got);
+  }
+}
 // espaço não separável do toLocaleString não pode contar como erro
 if (!FA.pratica.avaliar({ code: '', setup: '', cases: [{ run: 'return "R$\\u00a05,50";', expect: 'R$ 5,50' }] })[0].ok) P.push('pratica: espaço não separável reprovando resposta certa');
 for (const id of Object.keys(FA.gabaritos)) if (!FA.byId(FA.lessons, id)) P.push('gabarito sem aula: ' + id);

@@ -106,7 +106,7 @@
   function numerar(vsc) {
     var n = 0;
     vsc.querySelectorAll('.vsc-linha').forEach(function (bloco) {
-      var t = bloco.querySelector('textarea'), qtd = t ? t.value.split('\n').length : 1;
+      var t = bloco.querySelector('textarea'), qtd = (t ? t.value : bloco.querySelector('.vsc-hl').textContent).split('\n').length;
       bloco.querySelector('.vsc-nums').textContent = Array.apply(null, Array(qtd)).map(function () { return ++n; }).join('\n');
     });
   }
@@ -124,6 +124,8 @@
       corpos.push(texto);
       return area(lang, texto, 'aria-label="Lógica da função ' + p.nome + '" data-parte="' + p.nome + '" placeholder="    // escreva a lógica aqui"');
     }).join('');
+    var testes = FA.gabaritos[id].chamadas;
+    if (testes) html += area(lang, ' \n' + testes).replace('vsc-linha', 'vsc-linha fixa chamadas');
     return html + '<textarea id="ch" hidden data-input="challenge-draft" data-key="' + id + '">' + E(P.montar(partes, corpos)) + '</textarea>';
   }
   /* junta os miolos no campo escondido, que é o que o app salva e confere */
