@@ -111,7 +111,8 @@ for (const m of tudo.matchAll(/#\/(aula|projeto|configurar)\/([\w-]+)/g)) {
   const lista = { aula: FA.lessons, projeto: FA.projects, configurar: FA.config }[m[1]];
   if (!FA.byId(lista, m[2])) P.push('link interno quebrado: ' + m[0]);
 }
-for (const m of tudo.matchAll(/assets\/(?:img|screenshots)\/[\w/.-]+\.\w+/g)) if (!fs.existsSync(m[0])) P.push('imagem ausente: ' + m[0]);
+for (const m of tudo.matchAll(/assets\/(?:img|screenshots|videos)\/[\w/.-]+\.\w+/g)) if (!fs.existsSync(m[0])) P.push('imagem ausente: ' + m[0]);
+for (const m of tudo.matchAll(/D\.video\('([\w-]+)'/g)) for (const e of ['.mp4', '.png']) if (!fs.existsSync('assets/videos/' + m[1] + e)) P.push('vídeo ausente: ' + m[1] + e);
 
 if (P.length) { console.error(P.join('\n') + '\n\n' + P.length + ' problema(s).'); process.exit(1); }
 console.log('Sem problemas: ' + FA.lessons.length + ' aulas, ' + FA.codes.length + ' códigos, ' + Object.keys(FA.links).length + ' links.');

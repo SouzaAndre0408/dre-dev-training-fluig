@@ -96,6 +96,10 @@
       return '<div class="mock-field"><label>' + f[0] + (f[2] ? ' <b class="pin">' + (++n) + '</b>' : '') + '</label><div>' + (f[1] || '&nbsp;') + '</div></div>';
     }).join('') + '</div></div>' + (n ? '<ol class="pins">' + fields.filter(function (f) { return f[2]; }).map(function (f) { return '<li>' + f[2] + '</li>'; }).join('') + '</ol>' : ''), caption);
   };
+  D.video = function (nome, titulo, caption) {
+    var base = 'assets/videos/' + nome;
+    return '<figure class="diagram shot"><video controls playsinline preload="none" poster="' + base + '.png" src="' + base + '.mp4" aria-label="' + FA.esc(titulo) + '" style="width:100%;height:auto;aspect-ratio:16/9;border-radius:12px"></video><figcaption><span class="tag tag-real">Gravado no Eclipse</span> ' + caption + '</figcaption></figure>';
+  };
   D.shot = function (src, alt, caption) {
     return '<figure class="diagram shot"><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="' + FA.esc(alt) + '" loading="lazy"></a><figcaption><span class="tag tag-real">Captura real</span> ' + caption + '</figcaption></figure>';
   };
