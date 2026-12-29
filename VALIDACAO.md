@@ -38,3 +38,18 @@ Firefox, Safari, celular real, leitor de tela, contraste das telas novas e audit
 Corrigido: backup adulterado podia executar código na página; endereço incompleto travava o app; “Apagar meu progresso” fazia o tema voltar ao padrão.
 
 Continua sem teste: Firefox, Safari, celular real, leitor de tela e execução dos códigos em um servidor Fluig.
+
+## Revisão de 29/12/2026
+
+| Verificado | Como | Resultado |
+|---|---|---|
+| Conteúdo | `node tools/validar.js` (também roda no GitHub a cada envio) | 33 aulas, 8 códigos e 43 links sem problema |
+| Telas | 65 percorridas no navegador | Sem erro de JavaScript, página quebrada ou imagem faltando |
+| Celular (375 px, emulado) | 51 telas medidas | A tela Códigos estourava 32 px: corrigida |
+| Temas | Contraste em 4 telas, nos 9 temas | Só o traço do "Obtido" falhava: corrigido |
+| Editor | Chave sobrando, sair e voltar, nas 15 aulas de JavaScript | Perdia o texto: corrigido e coberto pelo validador |
+| Exercícios | Solução modelo nas 17 aulas com conferência | Todas passam |
+| No Fluig (LAB) | Dataset de autoteste com as soluções das aulas de JavaScript | 39 de 39 casos; o servidor não tem `Intl`, por isso há a variante Rhino |
+| Links externos | 32 endereços | Só `update.fluig.com` respondeu 403 a acesso automático; conferir no navegador |
+
+Continua sem teste: Firefox, Safari, celular real, leitor de tela e eventos/formulários dentro de um processo real no Fluig.

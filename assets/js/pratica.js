@@ -99,6 +99,25 @@
     });
     return partes;
   };
+  /* devolve o miolo de cada função cortando pelas linhas fixas, sem contar chaves:
+     assim uma "}" sobrando não faz o que vem depois sumir. null se o texto não segue o esqueleto. */
+  P.separar = function (code, partes) {
+    var fixos = [''], corpos = [];
+    partes.forEach(function (p) {
+      if (p.fixa !== undefined) fixos[fixos.length - 1] += (fixos[fixos.length - 1] ? '\n' : '') + p.fixa;
+      else fixos.push('');
+    });
+    var n = fixos.length - 1, cauda = '\n' + fixos[n], pos = fixos[0].length + 1;
+    if (!n || code.indexOf(fixos[0] + '\n') !== 0 || code.slice(-cauda.length) !== cauda) return null;
+    for (var i = 1; i < n; i++) {
+      var meio = '\n' + fixos[i] + '\n', onde = code.indexOf(meio, pos);
+      if (onde < 0) return null;
+      corpos.push(code.slice(pos, onde));
+      pos = onde + meio.length;
+    }
+    corpos.push(code.slice(pos, code.length - cauda.length));
+    return corpos;
+  };
   P.montar = function (partes, corpos) {
     var i = 0;
     return partes.map(function (p) { return p.fixa !== undefined ? p.fixa : corpos[i++]; }).join('\n');
@@ -117,10 +136,11 @@
   }
   function corpoDoEditor(id, lang, code, starter) {
     if (lang !== 'js') return area(lang, code, 'id="ch" aria-label="Seu código" data-input="challenge-draft" data-key="' + id + '"');
-    var partes = P.partes(starter), corpos = [];
+    var partes = P.partes(starter), corpos = [], separados = P.separar(code, partes);
     var html = partes.map(function (p) {
       if (p.fixa !== undefined) return area(lang, p.fixa).replace('vsc-linha', 'vsc-linha fixa');
-      var salvo = P.miolo(code, p.nome), texto = salvo === null || !salvo.trim() ? p.corpo : salvo;
+      /* rascunho antigo, fora do esqueleto, ainda é lido pela função */
+      var salvo = separados ? separados[corpos.length] : P.miolo(code, p.nome), texto = salvo === null || !salvo.trim() ? p.corpo : salvo;
       corpos.push(texto);
       return area(lang, texto, 'aria-label="Lógica da função ' + p.nome + '" data-parte="' + p.nome + '" placeholder="    // escreva a lógica aqui"');
     }).join('');
@@ -269,9 +289,31 @@
     return '<div class="desafio v2"><p class="enunciado">' + ch.text + '</p><div class="dicas">' + dicas + '</div>' +
       cartao(IC.codigo, 'Seu código', E(g.run.nota) + (g.lang === 'js' ? ' O nome da função já está escrito: digite só a lógica.' : ''), janela +
         '<div class="rodape"><button type="button" class="btn primary" data-action="ch-run">▶ Executar testes</button>' +
+        '<button type="button" class="btn" data-recomecar="' + id + '">Recomeçar</button>' +
         '<small class="hint">Ctrl+Enter executa · Tab recua · Sem código de cliente nem dados reais</small></div>') +
       '<div class="apos">' + P.depois(l, s) + '</div></div>';
   }
+  /* volta ao esqueleto; pede um segundo clique para ninguém apagar o código sem querer */
+  function recomecar(btn) {
+    var soltar = function () { clearTimeout(btn.espera); btn.textContent = 'Recomeçar'; btn.removeAttribute('data-certeza'); };
+    if (!btn.hasAttribute('data-certeza')) {
+      btn.setAttribute('data-certeza', '');
+      btn.textContent = 'Apagar o que escrevi?';
+      btn.espera = setTimeout(soltar, 4000);
+      return;
+    }
+    soltar();
+    var id = btn.getAttribute('data-recomecar'), starter = FA.gabaritos[id].run.starter, desafio = btn.closest('.desafio');
+    var areas = desafio.querySelectorAll('textarea[data-parte]');
+    var miolos = P.partes(starter).filter(function (p) { return p.fixa === undefined; });
+    var escrever = function (t, v) { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); };
+    if (areas.length) Array.prototype.forEach.call(areas, function (t, i) { escrever(t, miolos[i].corpo); });
+    else escrever(desafio.querySelector('#ch'), starter);
+    delete P.ultimo[id];
+    desafio.querySelector('.apos').innerHTML = P.depois(FA.byId(FA.lessons, id), FA.store.state);
+    FA.toast('Editor voltou ao início.');
+  }
+
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function (e) {
     var aba = e.target.closest && e.target.closest('[data-aba]');
     if (aba) {
@@ -280,6 +322,8 @@
       caixa.querySelectorAll('.aba').forEach(function (x, i) { x.hidden = i !== Number(aba.getAttribute('data-aba')); });
       return;
     }
+    var rec = e.target.closest && e.target.closest('[data-recomecar]');
+    if (rec) { recomecar(rec); return; }
     var b = e.target.closest && e.target.closest('[data-copiar]');
     if (!b) return;
     var texto = b.closest('.vsc').querySelector('#ch').value;

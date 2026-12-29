@@ -356,8 +356,8 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .vsc-copiar:hover { color: #fff; background: rgb(255 255 255 / .1); }
 .v2 .vsc-body { min-height: 9rem; padding-bottom: .6rem; }
 .v2 .vsc-status { background: #2b3442; padding: .4rem .9rem; }
-.v2 .rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
-.v2 .rodape .hint { margin: 0; }
+.v2 .rodape { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.v2 .rodape .hint { margin: 0 0 0 auto; }
 .placar { --tom: color-mix(in srgb, var(--text) 45%, transparent); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; padding: 1rem 1.2rem; border-radius: 12px; background: color-mix(in srgb, var(--tom) 10%, transparent); border: 1px solid color-mix(in srgb, var(--tom) 35%, transparent); }
 .placar.ok { --tom: var(--verde); }
 .placar.bad { --tom: var(--verm); }
@@ -389,7 +389,8 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .casos dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; padding: .7rem 0; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
 .casos dt { font-size: .85rem; color: var(--muted); }
 .casos dd { margin: 0 0 0 auto; max-width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: .95rem; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
-.casos .obtido dd { color: var(--primary); }
+.casos .obtido dd { color: var(--link); }
+.casos li.espera .obtido dd { color: var(--muted); }
 .casos li.bad .obtido dd { color: var(--err); }
 @media (max-width: 40rem) { .casos { grid-template-columns: minmax(0, 1fr); } }
 /* solução por ambiente */
@@ -400,3 +401,4 @@ main .btn.is-locked svg { width: 1.05em; height: 1.05em; }
 .aba { min-width: 0; }
 .aba[hidden] { display: none; }
 .vsc .vsc-linha.fixa.chamadas { opacity: .9; padding-bottom: .2rem; }
+.code-group summary small { overflow-wrap: anywhere; }

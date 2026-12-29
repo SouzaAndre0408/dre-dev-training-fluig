@@ -86,6 +86,14 @@ for (const [id, g] of Object.entries(FA.gabaritos)) {
     if (!r.ok) P.push(id + ': o editor diz que ' + m[1] + ' dá ' + m[2] + ', mas dá ' + r.got);
   }
 }
+// chave sobrando (ou qualquer texto) tem de voltar igual depois de salvo
+for (const [id, g] of Object.entries(FA.gabaritos)) {
+  if (!g.run || g.lang !== 'js') continue;
+  const partes = FA.pratica.partes(g.run.starter);
+  const corpos = partes.filter(p => p.nome).map((p, i) => '    var x = ' + i + ';\n    }\n    return "{";\n');
+  const volta = FA.pratica.separar(FA.pratica.montar(partes, corpos), partes);
+  if (!volta || volta.join('|') !== corpos.join('|')) P.push(id + ': o editor perde texto ao recarregar');
+}
 // espaço não separável do toLocaleString não pode contar como erro
 if (!FA.pratica.avaliar({ code: '', setup: '', cases: [{ run: 'return "R$\\u00a05,50";', expect: 'R$ 5,50' }] })[0].ok) P.push('pratica: espaço não separável reprovando resposta certa');
 for (const id of Object.keys(FA.gabaritos)) if (!FA.byId(FA.lessons, id)) P.push('gabarito sem aula: ' + id);
